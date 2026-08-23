@@ -32,4 +32,4 @@ The app currently compiles against Android 36 and supports Android 6.0 (API 23) 
 
 ## App demo
 
-[Watch the latest app demo](./KidsCreations.mov)
+[Watch the latest app demo](./KidsCreations.mp4)
