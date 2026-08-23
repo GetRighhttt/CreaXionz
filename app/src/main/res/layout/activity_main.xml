@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/canvas_surround"
     android:padding="12dp"
     tools:context=".MainActivity">
 
@@ -12,7 +11,7 @@
         android:id="@+id/fl_drawing_view_container"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@color/white"
+        android:background="@drawable/canvas_paper_background"
         android:elevation="3dp"
         app:layout_constraintBottom_toTopOf="@id/palette_scroll"
         app:layout_constraintEnd_toEndOf="parent"
@@ -51,16 +50,16 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="horizontal">
-            <ImageButton style="@style/PaletteButton" android:background="#111827" android:tag="#111827" />
-            <ImageButton style="@style/PaletteButton" android:background="#DC2626" android:tag="#DC2626" />
-            <ImageButton style="@style/PaletteButton" android:background="#EA580C" android:tag="#EA580C" />
-            <ImageButton style="@style/PaletteButton" android:background="#FACC15" android:tag="#FACC15" />
-            <ImageButton style="@style/PaletteButton" android:background="#16A34A" android:tag="#16A34A" />
-            <ImageButton style="@style/PaletteButton" android:background="#0891B2" android:tag="#0891B2" />
-            <ImageButton style="@style/PaletteButton" android:background="#2563EB" android:tag="#2563EB" />
-            <ImageButton style="@style/PaletteButton" android:background="#7C3AED" android:tag="#7C3AED" />
-            <ImageButton style="@style/PaletteButton" android:background="#DB2777" android:tag="#DB2777" />
-            <ImageButton style="@style/PaletteButton" android:background="#FFFFFF" android:tag="#FFFFFF" />
+            <ImageButton style="@style/PaletteButton" android:background="#111827" android:contentDescription="@string/select_color" android:tag="#111827" />
+            <ImageButton style="@style/PaletteButton" android:background="#DC2626" android:contentDescription="@string/select_color" android:tag="#DC2626" />
+            <ImageButton style="@style/PaletteButton" android:background="#EA580C" android:contentDescription="@string/select_color" android:tag="#EA580C" />
+            <ImageButton style="@style/PaletteButton" android:background="#FACC15" android:contentDescription="@string/select_color" android:tag="#FACC15" />
+            <ImageButton style="@style/PaletteButton" android:background="#16A34A" android:contentDescription="@string/select_color" android:tag="#16A34A" />
+            <ImageButton style="@style/PaletteButton" android:background="#0891B2" android:contentDescription="@string/select_color" android:tag="#0891B2" />
+            <ImageButton style="@style/PaletteButton" android:background="#2563EB" android:contentDescription="@string/select_color" android:tag="#2563EB" />
+            <ImageButton style="@style/PaletteButton" android:background="#7C3AED" android:contentDescription="@string/select_color" android:tag="#7C3AED" />
+            <ImageButton style="@style/PaletteButton" android:background="#DB2777" android:contentDescription="@string/select_color" android:tag="#DB2777" />
+            <ImageButton style="@style/PaletteButton" android:background="#FFFFFF" android:contentDescription="@string/select_color" android:tag="#FFFFFF" />
         </LinearLayout>
     </HorizontalScrollView>
 

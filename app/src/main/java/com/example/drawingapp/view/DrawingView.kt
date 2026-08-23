@@ -9,6 +9,7 @@ import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.graphics.toColorInt
 import kotlin.math.abs
 
 class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) {
@@ -101,7 +102,7 @@ class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     }
 
     fun setColor(colorValue: String) {
-        brushColor = Color.parseColor(colorValue)
+        brushColor = colorValue.toColorInt()
     }
 
     private fun drawStroke(canvas: Canvas, stroke: Stroke) {

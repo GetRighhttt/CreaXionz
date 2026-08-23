@@ -8,6 +8,7 @@ KidCreations is a small Android drawing app built around a custom `Canvas` view.
 - Undo, redo, and clear the canvas
 - Choose a photo as the canvas background
 - Export the finished drawing as a PNG with Android's system file picker
+- Edge-to-edge layout with adaptive light and dark themes
 - No storage permissions required
 
 ## Tech
@@ -17,6 +18,7 @@ KidCreations is a small Android drawing app built around a custom `Canvas` view.
 - Activity Result APIs
 - Coroutines for file output
 - XML layouts with Material Components
+- Centralized dependency versions through a Gradle version catalog
 
 ## Build
 
@@ -26,7 +28,7 @@ Open the project in Android Studio and run the `app` configuration, or build fro
 ./gradlew assembleDebug
 ```
 
-The app currently compiles against Android 35 and supports Android 5.0 (API 21) and newer.
+The app currently compiles against Android 36 and supports Android 6.0 (API 23) and newer.
 
 ## Original preview
 

@@ -1,38 +1,35 @@
 package com.example.drawingapp
 
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
-import android.widget.FrameLayout
 import android.widget.ImageButton
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
+import androidx.core.view.drawToBitmap
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import com.example.drawingapp.view.DrawingView
+import com.example.drawingapp.databinding.ActivityMainBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var drawingView: DrawingView
-    private lateinit var drawingContainer: FrameLayout
+    private lateinit var binding: ActivityMainBinding
     private var currentPaintButton: ImageButton? = null
     private var pendingExport: Bitmap? = null
 
     private val chooseBackground = registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri ->
-        uri?.let { findViewById<ImageView>(R.id.iv_background).setImageURI(it) }
+        uri?.let(binding.ivBackground::setImageURI)
     }
 
     private val createDrawing = registerForActivityResult(
@@ -47,36 +44,53 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        enableEdgeToEdge()
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applySystemBarInsets()
 
-        drawingView = findViewById(R.id.drawing_view)
-        drawingContainer = findViewById(R.id.fl_drawing_view_container)
-        drawingView.setSizeForBrush(DEFAULT_BRUSH_SIZE)
+        with(binding) {
+            flDrawingViewContainer.clipToOutline = true
+            drawingView.setSizeForBrush(DEFAULT_BRUSH_SIZE)
+            setupColorPalette()
+            ibGallery.setOnClickListener { chooseBackground.launch("image/*") }
+            ibUndo.setOnClickListener { drawingView.undo() }
+            ibRedo.setOnClickListener { drawingView.redo() }
+            ibBrushDialog.setOnClickListener { showBrushSizeChooserDialog() }
+            ibClear.setOnClickListener { confirmClearCanvas() }
+            ibStore.setOnClickListener { exportDrawing() }
+        }
+    }
 
-        setupColorPalette()
-        findViewById<View>(R.id.ib_gallery).setOnClickListener {
-            chooseBackground.launch("image/*")
+    private fun applySystemBarInsets() = with(binding.root) {
+        val initialLeft = paddingLeft
+        val initialTop = paddingTop
+        val initialRight = paddingRight
+        val initialBottom = paddingBottom
+
+        ViewCompat.setOnApplyWindowInsetsListener(this) { view, windowInsets ->
+            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                initialLeft + systemBars.left,
+                initialTop + systemBars.top,
+                initialRight + systemBars.right,
+                initialBottom + systemBars.bottom
+            )
+            windowInsets
         }
-        findViewById<View>(R.id.ib_undo).setOnClickListener { drawingView.undo() }
-        findViewById<View>(R.id.ib_redo).setOnClickListener { drawingView.redo() }
-        findViewById<View>(R.id.ib_brush_dialog).setOnClickListener {
-            showBrushSizeChooserDialog()
-        }
-        findViewById<View>(R.id.ib_clear).setOnClickListener { confirmClearCanvas() }
-        findViewById<View>(R.id.ib_store).setOnClickListener { exportDrawing() }
+        ViewCompat.requestApplyInsets(this)
     }
 
     private fun setupColorPalette() {
-        val palette = findViewById<LinearLayout>(R.id.ll_paint_colors)
-        palette.children.filterIsInstance<ImageButton>().forEach { button ->
+        binding.llPaintColors.children.filterIsInstance<ImageButton>().forEach { button ->
             button.setOnClickListener { selectPaint(button) }
         }
-        selectPaint(palette.getChildAt(0) as ImageButton)
+        selectPaint(binding.llPaintColors.getChildAt(0) as ImageButton)
     }
 
     private fun selectPaint(button: ImageButton) {
         if (button == currentPaintButton) return
-        drawingView.setColor(button.tag.toString())
+        binding.drawingView.setColor(button.tag.toString())
         button.setImageDrawable(ContextCompat.getDrawable(this, R.drawable.pallet_pressed))
         currentPaintButton?.setImageDrawable(
             ContextCompat.getDrawable(this, R.drawable.pallet_normal)
@@ -88,32 +102,28 @@ class MainActivity : AppCompatActivity() {
         val sizes = resources.getStringArray(R.array.brush_size_labels)
         AlertDialog.Builder(this)
             .setTitle(R.string.brush_size)
-            .setItems(sizes) { _, index -> drawingView.setSizeForBrush(BRUSH_SIZES[index]) }
+            .setItems(sizes) { _, index ->
+                binding.drawingView.setSizeForBrush(BRUSH_SIZES[index])
+            }
             .show()
     }
 
     private fun confirmClearCanvas() {
-        if (!drawingView.hasDrawing()) return
+        if (!binding.drawingView.hasDrawing()) return
         AlertDialog.Builder(this)
             .setTitle(R.string.clear_canvas)
             .setMessage(R.string.clear_canvas_message)
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.clear) { _, _ -> drawingView.clear() }
+            .setPositiveButton(R.string.clear) { _, _ -> binding.drawingView.clear() }
             .show()
     }
 
     private fun exportDrawing() {
-        if (drawingContainer.width == 0 || drawingContainer.height == 0) return
-        pendingExport = getBitmapFromView(drawingContainer)
+        val drawing = binding.flDrawingViewContainer
+        if (drawing.width == 0 || drawing.height == 0) return
+        pendingExport = drawing.drawToBitmap(Bitmap.Config.ARGB_8888)
         createDrawing.launch("KidCreation-${System.currentTimeMillis()}.png")
     }
-
-    private fun getBitmapFromView(view: View): Bitmap =
-        Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also {
-            val canvas = Canvas(it)
-            view.background?.draw(canvas) ?: canvas.drawColor(Color.WHITE)
-            view.draw(canvas)
-        }
 
     private suspend fun writeBitmap(uri: Uri, bitmap: Bitmap) {
         val saved = withContext(Dispatchers.IO) {

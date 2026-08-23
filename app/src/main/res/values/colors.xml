@@ -1,23 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-
-    <color name="skin">#ffcc99</color>
-    <color name="red">#ff0000</color>
-    <color name="green">#00ff00</color>
-    <color name="blue">#0000ff</color>
-    <color name="yellow">#ffff00</color>
-    <color name="sucker">#35a79c</color>
-    <color name="pink">#A349B1</color>
-    <color name="maroon">#491118</color>
-    <color name="olive">#103C14</color>
-    <color name="canvas_surround">#F3F0E8</color>
-    <color name="ink">#172033</color>
-    <color name="brand">#4F46E5</color>
+    <color name="brand">#5B5BD6</color>
+    <color name="on_brand">#FFFFFFFF</color>
+    <color name="accent">#006C69</color>
+    <color name="on_accent">#FFFFFFFF</color>
+    <color name="canvas_surround">#F7F5FA</color>
+    <color name="canvas_paper">#FFFFFB</color>
+    <color name="action_surface">#E8E7F0</color>
+    <color name="ink">#1C1B20</color>
+    <color name="outline">#79747E</color>
 </resources>
