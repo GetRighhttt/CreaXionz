@@ -1,9 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Theme.DrawingApp" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+    <style name="Theme.DrawingApp" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Primary brand color. -->
-        <item name="colorPrimary">#0A2F68</item>
-        <item name="colorPrimaryVariant">#0F53C0</item>
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorPrimaryVariant">@color/brand</item>
         <item name="colorOnPrimary">#ECEDEF</item>
         <!-- Secondary brand color. -->
         <item name="colorSecondary">@color/teal_200</item>
@@ -12,5 +12,24 @@
         <!-- Status bar color. -->
         <item name="android:statusBarColor" tools:targetApi="l">?attr/colorPrimaryVariant</item>
         <!-- Customize your theme here. -->
+    </style>
+
+    <style name="PaletteButton">
+        <item name="android:layout_width">42dp</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:layout_margin">4dp</item>
+        <item name="android:contentDescription">@string/select_color</item>
+        <item name="android:padding">3dp</item>
+        <item name="android:scaleType">fitXY</item>
+        <item name="android:src">@drawable/pallet_normal</item>
+    </style>
+
+    <style name="ActionButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_margin">3dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:tint">@color/ink</item>
+        <item name="backgroundTint">@color/white</item>
     </style>
 </resources>

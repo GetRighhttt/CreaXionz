@@ -1,15 +1,33 @@
-# GRDrawingApp
+# KidCreations
 
-### Description :
+KidCreations is a small Android drawing app built around a custom `Canvas` view. It began as my first official Udemy project and has since been refreshed for modern Android while keeping the original learning goal intact.
 
-<p>I created this application with the intention of learnig how to incorporate<br>
-<b><em>canvas</b></em> into my future applications! I also worked with permissions<br>
-handling, and intent-sharing! This project was the first one I created with certain features,<br>
-however it won't be the last!
-I also incoporated alert dialog boxes to handle permissions, as well as my own custom<br>
-dialog boxes for user-interactive purposes.
-<hr>
+## Features
 
-### CODE PREVIEW : 
+- Draw smooth, pressure-independent strokes in multiple colors and sizes
+- Undo, redo, and clear the canvas
+- Choose a photo as the canvas background
+- Export the finished drawing as a PNG with Android's system file picker
+- No storage permissions required
 
-https://github.com/GetRighhttt/GRDrawingApp/assets/105057858/b0ca73ed-1b0a-4563-81c4-047a7fcb7ee5
+## Tech
+
+- Kotlin
+- Android custom views and `Canvas`
+- Activity Result APIs
+- Coroutines for file output
+- XML layouts with Material Components
+
+## Build
+
+Open the project in Android Studio and run the `app` configuration, or build from the command line:
+
+```shell
+./gradlew assembleDebug
+```
+
+The app currently compiles against Android 35 and supports Android 5.0 (API 21) and newer.
+
+## Original preview
+
+[Watch the original project preview](https://github.com/GetRighhttt/GRDrawingApp/assets/105057858/b0ca73ed-1b0a-4563-81c4-047a7fcb7ee5)

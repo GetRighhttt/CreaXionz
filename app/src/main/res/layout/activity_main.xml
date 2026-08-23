@@ -4,220 +4,81 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#A5A28F"
+    android:background="@color/canvas_surround"
+    android:padding="12dp"
     tools:context=".MainActivity">
-    
+
     <FrameLayout
         android:id="@+id/fl_drawing_view_container"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_margin="5dp"
-        android:padding="1dp"
-        android:background="@drawable/background_dv"
-        app:layout_constraintTop_toTopOf="parent"
+        android:background="@color/white"
+        android:elevation="3dp"
+        app:layout_constraintBottom_toTopOf="@id/palette_scroll"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/ll_paint_colors"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/iv_background"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="centerCrop"
-            android:src="@drawable/chicagoforweatherapp"/>
+            android:contentDescription="@string/canvas_background"
+            android:scaleType="centerCrop" />
 
         <com.example.drawingapp.view.DrawingView
             android:id="@+id/drawing_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/background_dv" />
-
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/drawing_canvas" />
     </FrameLayout>
 
-    <LinearLayout
-        android:id="@+id/ll_paint_colors"
-        android:layout_width="wrap_content"
+    <HorizontalScrollView
+        android:id="@+id/palette_scroll"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="12dp"
+        android:fillViewport="true"
+        android:scrollbars="none"
         app:layout_constraintBottom_toTopOf="@id/ll_action_buttons"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/fl_drawing_view_container">
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="#BF4C0E"
-            android:scaleType="fitXY"
-            android:background="#BF4C0E"
-            android:onClick="paintClicked"/>
-
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="@color/olive"
-            android:scaleType="fitXY"
-            android:background="@color/olive"
-            android:onClick="paintClicked"/>
-
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="@color/green"
-            android:scaleType="fitXY"
-            android:background="@color/green"
-            android:onClick="paintClicked"/>
-
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="@color/yellow"
-            android:scaleType="fitXY"
-            android:background="@color/yellow"
-            android:onClick="paintClicked"/>
-
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="@color/blue"
-            android:scaleType="fitXY"
-            android:background="@color/blue"
-            android:onClick="paintClicked"/>
-
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="@color/red"
-            android:scaleType="fitXY"
-            android:background="@color/red"
-            android:onClick="paintClicked"/>
-
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="@color/purple_500"
-            android:scaleType="fitXY"
-            android:background="@color/purple_500"
-            android:onClick="paintClicked"/>
-
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="@color/black"
-            android:scaleType="fitXY"
-            android:background="@color/black"
-            android:onClick="paintClicked"/>
-
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="@color/maroon"
-            android:scaleType="fitXY"
-            android:background="@color/maroon"
-            android:onClick="paintClicked"/>
-
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="@color/white"
-            android:scaleType="fitXY"
-            android:background="@color/white"
-            android:onClick="paintClicked"/>
-
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="@color/pink"
-            android:scaleType="fitXY"
-            android:background="@color/pink"
-            android:onClick="paintClicked"/>
-
-        <ImageButton
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_margin="2dp"
-            android:src="@drawable/pallet_normal"
-            android:tag="@color/sucker"
-            android:scaleType="fitXY"
-            android:background="@color/sucker"
-            android:onClick="paintClicked"/>
-
-    </LinearLayout>
-
+        <LinearLayout
+            android:id="@+id/ll_paint_colors"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal">
+            <ImageButton style="@style/PaletteButton" android:background="#111827" android:tag="#111827" />
+            <ImageButton style="@style/PaletteButton" android:background="#DC2626" android:tag="#DC2626" />
+            <ImageButton style="@style/PaletteButton" android:background="#EA580C" android:tag="#EA580C" />
+            <ImageButton style="@style/PaletteButton" android:background="#FACC15" android:tag="#FACC15" />
+            <ImageButton style="@style/PaletteButton" android:background="#16A34A" android:tag="#16A34A" />
+            <ImageButton style="@style/PaletteButton" android:background="#0891B2" android:tag="#0891B2" />
+            <ImageButton style="@style/PaletteButton" android:background="#2563EB" android:tag="#2563EB" />
+            <ImageButton style="@style/PaletteButton" android:background="#7C3AED" android:tag="#7C3AED" />
+            <ImageButton style="@style/PaletteButton" android:background="#DB2777" android:tag="#DB2777" />
+            <ImageButton style="@style/PaletteButton" android:background="#FFFFFF" android:tag="#FFFFFF" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <LinearLayout
         android:id="@+id/ll_action_buttons"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:layout_marginTop="8dp"
         android:gravity="center"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ll_paint_colors">
-
-        <ImageButton
-            android:id="@+id/ib_gallery"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:layout_margin="5dp"
-            android:src="@drawable/ic_baseline_image_24"
-            android:scaleType="fitXY"
-            android:backgroundTint="@color/white"/>
-
-        <ImageButton
-            android:id="@+id/ib_undo"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:layout_margin="5dp"
-            android:src="@drawable/ic_baseline_undo_24"
-            android:scaleType="fitXY"
-            android:backgroundTint="@color/white"/>
-
-        <ImageButton
-            android:id="@+id/ib_brush_dialog"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:layout_margin="5dp"
-            android:src="@drawable/ic_baseline_brush_24"
-            android:scaleType="fitXY"
-            android:backgroundTint="@color/white"/>
-
-        <ImageButton
-            android:id="@+id/ib_store"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:layout_margin="5dp"
-            android:src="@drawable/ic_baseline_save_24"
-            android:scaleType="fitXY"
-            android:backgroundTint="@color/white"
-            android:clickable="true"/>
-
-
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+        <ImageButton android:id="@+id/ib_gallery" style="@style/ActionButton" android:contentDescription="@string/add_background" android:src="@drawable/ic_baseline_image_24" />
+        <ImageButton android:id="@+id/ib_undo" style="@style/ActionButton" android:contentDescription="@string/undo" android:src="@drawable/ic_baseline_undo_24" />
+        <ImageButton android:id="@+id/ib_redo" style="@style/ActionButton" android:contentDescription="@string/redo" android:src="@drawable/ic_redo_24" />
+        <ImageButton android:id="@+id/ib_brush_dialog" style="@style/ActionButton" android:contentDescription="@string/brush_size" android:src="@drawable/ic_baseline_brush_24" />
+        <ImageButton android:id="@+id/ib_clear" style="@style/ActionButton" android:contentDescription="@string/clear_canvas" android:src="@drawable/ic_delete_24" />
+        <ImageButton android:id="@+id/ib_store" style="@style/ActionButton" android:contentDescription="@string/save_drawing" android:src="@drawable/ic_baseline_save_24" />
     </LinearLayout>
-
-
-
 </androidx.constraintlayout.widget.ConstraintLayout>

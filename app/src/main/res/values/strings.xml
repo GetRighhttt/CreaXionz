@@ -1,3 +1,23 @@
 <resources>
     <string name="app_name">KidCreations</string>
+    <string name="add_background">Add background</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="brush_size">Brush size</string>
+    <string name="clear_canvas">Clear canvas</string>
+    <string name="clear_canvas_message">Remove every stroke from this drawing?</string>
+    <string name="clear">Clear</string>
+    <string name="save_drawing">Save drawing</string>
+    <string name="drawing_saved">Drawing saved</string>
+    <string name="drawing_save_failed">Couldn’t save the drawing</string>
+    <string name="drawing_canvas">Drawing canvas</string>
+    <string name="canvas_background">Canvas background</string>
+    <string name="select_color">Select color</string>
+    <string-array name="brush_size_labels">
+        <item>Extra small</item>
+        <item>Small</item>
+        <item>Medium</item>
+        <item>Large</item>
+        <item>Extra large</item>
+    </string-array>
 </resources>
