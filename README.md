@@ -30,6 +30,6 @@ Open the project in Android Studio and run the `app` configuration, or build fro
 
 The app currently compiles against Android 36 and supports Android 6.0 (API 23) and newer.
 
-## Original preview
+## App demo
 
-[Watch the original project preview](https://github.com/GetRighhttt/GRDrawingApp/assets/105057858/b0ca73ed-1b0a-4563-81c4-047a7fcb7ee5)
+[Watch the latest app demo](./KidsCreations.mov)
