@@ -1,14 +1,14 @@
 # KidCreations
 
-KidCreations is a small Android drawing app built around a custom `Canvas` view. It began as my first official Udemy project and has since been refreshed for modern Android while keeping the original learning goal intact.
+KidCreations is an Android drawing app built around a custom `Canvas` view. It began as my first Udemy project. I later updated the app with undo and redo, image export, and light and dark themes.
 
 ## Features
 
-- Draw smooth, pressure-independent strokes in multiple colors and sizes
+- Draw strokes in different colors and sizes
 - Undo, redo, and clear the canvas
 - Choose a photo as the canvas background
 - Export the finished drawing as a PNG with Android's system file picker
-- Edge-to-edge layout with adaptive light and dark themes
+- Edge-to-edge layout with light and dark themes
 - No storage permissions required
 
 ## Tech
