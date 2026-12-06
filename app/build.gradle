@@ -7,7 +7,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId "com.example.drawingapp"
+        applicationId "com.stefan.creaxionz"
         minSdk = 23
         targetSdk = 36
         versionCode 1
@@ -17,6 +17,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

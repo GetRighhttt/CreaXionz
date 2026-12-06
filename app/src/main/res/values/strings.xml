@@ -27,6 +27,9 @@
     <string name="guide_header_body">Share opens the share sheet. Download saves a PNG. Photos puts a picture behind your drawing.</string>
     <string name="guide_dock_title">Drawing tools</string>
     <string name="guide_dock_body">Choose a color and brush size. Undo or Redo a stroke, or use Clear to remove all strokes. When a background is set, Remove photo clears it.</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_policy_url" translatable="false">https://github.com/GetRighhttt/GRDrawingApp/blob/master/PRIVACY.md</string>
+    <string name="privacy_policy_open_failed">Couldn’t open the privacy policy</string>
     <string name="drawing_saved">Drawing saved</string>
     <string name="drawing_save_failed">Couldn’t save the drawing</string>
     <string name="drawing_canvas">Drawing canvas</string>

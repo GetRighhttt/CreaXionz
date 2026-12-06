@@ -1,11 +1,15 @@
 package com.example.drawingapp.view
 
 import android.app.Dialog
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.ViewGroup.LayoutParams
+import android.widget.Toast
+import androidx.core.net.toUri
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import com.example.drawingapp.R
@@ -30,6 +34,14 @@ internal class EditorGuideDialog(context: Context, private val animate: Boolean)
         window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         window?.setLayout(width, LayoutParams.WRAP_CONTENT)
         binding.guideClose.setOnClickListener { dismiss() }
+        binding.guidePrivacy.setOnClickListener {
+            val policy = context.getString(R.string.privacy_policy_url).toUri()
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, policy))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(context, R.string.privacy_policy_open_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
         binding.guideBack.setOnClickListener { showPage(false) }
         binding.guideNext.setOnClickListener {
             if (showsTools) dismiss() else showPage(true)
