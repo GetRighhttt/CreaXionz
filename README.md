@@ -62,3 +62,5 @@ xcodebuild -project iosApp/CreaXionz.xcodeproj -scheme CreaXionz -destination 'g
 ```
 
 The shared tests cover stroke smoothing, taps, stroke cancellation, undo and redo order, and clearing history. Device checks used a Galaxy S21 FE and an iPhone 17 Pro. On the Galaxy, I checked drawing, undo and redo, PNG export and sharing, photo removal, and the cold-launch animation. On the iPhone, I checked the editor layout and captured the wordmark during cold launch.
+
+[Support](docs/support.md) · [Privacy policy](PRIVACY.md)

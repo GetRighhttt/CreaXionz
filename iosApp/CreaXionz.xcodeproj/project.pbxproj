@@ -117,7 +117,7 @@
                 INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
                 MARKETING_VERSION = 1.0;
                 OTHER_LDFLAGS = ("$(inherited)", "-framework", DrawingShared);
-                PRODUCT_BUNDLE_IDENTIFIER = com.example.drawingapp.ios;
+                PRODUCT_BUNDLE_IDENTIFIER = com.stefan.creaxionz;
                 PRODUCT_NAME = "$(TARGET_NAME)";
                 SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
                 SWIFT_VERSION = 5.0;
@@ -140,7 +140,7 @@
                 INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
                 MARKETING_VERSION = 1.0;
                 OTHER_LDFLAGS = ("$(inherited)", "-framework", DrawingShared);
-                PRODUCT_BUNDLE_IDENTIFIER = com.example.drawingapp.ios;
+                PRODUCT_BUNDLE_IDENTIFIER = com.stefan.creaxionz;
                 PRODUCT_NAME = "$(TARGET_NAME)";
                 SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
                 SWIFT_VERSION = 5.0;

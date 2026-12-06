@@ -87,6 +87,12 @@ struct EditorGuide: View {
                 .tint(theme.brand)
                 .foregroundStyle(theme.onBrand)
             }
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 20) { helpLinks }
+                VStack(alignment: .leading, spacing: 0) { helpLinks }
+            }
+            .font(.footnote)
         }
         .foregroundStyle(theme.ink)
         .padding(24)
@@ -95,6 +101,14 @@ struct EditorGuide: View {
         .onAppear {
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { appeared = true }
         }
+    }
+
+    @ViewBuilder
+    private var helpLinks: some View {
+        Link("Privacy policy", destination: URL(string: "https://github.com/GetRighhttt/GRDrawingApp/blob/master/PRIVACY.md")!)
+            .frame(minHeight: 44)
+        Link("Support", destination: URL(string: "https://github.com/GetRighhttt/GRDrawingApp/blob/master/docs/support.md")!)
+            .frame(minHeight: 44)
     }
 
     private func guideSection(_ title: LocalizedStringKey, _ body: LocalizedStringKey) -> some View {
