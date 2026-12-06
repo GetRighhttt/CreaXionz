@@ -1,5 +1,7 @@
 # CreaXionz
 
+![CreaXionz artwork with a rainbow brushstroke on charcoal](docs/readme-header.jpg)
+
 An offline drawing app for Android and iOS. Sketch on a blank canvas or draw over a photo, then save or share the result as a PNG.
 
 I started this project in a Udemy course as an Android app built around a custom `Canvas`. I rebuilt it as CreaXionz with native Android and iOS editors that share a Kotlin drawing engine.
