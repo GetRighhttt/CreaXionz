@@ -1,0 +1,127 @@
+import SwiftUI
+
+struct EditorGuide: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AccessibilityFocusState private var titleFocused: Bool
+    @State private var page = Page.canvas
+    @State private var appeared = false
+    let theme: EditorTheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text(page.progress)
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.body.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                        .background(theme.tool, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close guide")
+            }
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 7) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(page.title)
+                            .font(.system(.title2, design: .rounded, weight: .heavy))
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityLabel(Text(page.accessibleTitle))
+                            .accessibilityFocused($titleFocused)
+                        if page == .canvas {
+                            Text("Tap for a dot or drag to draw. Try different colors and brush sizes as you go.")
+                        } else {
+                            guideSection(
+                                "Top row",
+                                "Share opens the share sheet. Download saves a PNG. Photos puts a picture behind your drawing."
+                            )
+                            guideSection(
+                                "Drawing tools",
+                                "Choose a color and brush size. Undo or Redo a stroke, or use Clear to remove all strokes. When a background is set, Remove photo clears it."
+                            )
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(22)
+                    .background(theme.dock, in: RoundedRectangle(cornerRadius: 28))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 28).strokeBorder(theme.border)
+                            .allowsHitTesting(false)
+                    }
+                    .contentTransition(.opacity)
+
+                    Circle().fill(theme.dock).strokeBubble(theme.border).frame(width: 18, height: 18)
+                        .padding(.leading, 30)
+                    Circle().fill(theme.dock).strokeBubble(theme.border).frame(width: 9, height: 9)
+                        .padding(.leading, 18)
+                }
+                .scaleEffect(appeared || reduceMotion ? 1 : 0.96, anchor: .topLeading)
+                .opacity(appeared || reduceMotion ? 1 : 0)
+            }
+            .id(page)
+            .onAppear { titleFocused = true }
+
+            HStack(spacing: 12) {
+                if page == .controls {
+                    Button("Back") { move(to: .canvas) }
+                        .frame(minHeight: 44)
+                }
+                Spacer()
+                Button {
+                    if page == .canvas {
+                        move(to: .controls)
+                    } else {
+                        dismiss()
+                    }
+                } label: {
+                    Text(page == .canvas ? "Next" : "Done")
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .tint(theme.brand)
+                .foregroundStyle(theme.onBrand)
+            }
+        }
+        .foregroundStyle(theme.ink)
+        .padding(24)
+        .presentationDetents([.medium, .large])
+        .presentationBackground(theme.surround)
+        .onAppear {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { appeared = true }
+        }
+    }
+
+    private func guideSection(_ title: LocalizedStringKey, _ body: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title).font(.headline)
+            Text(body)
+        }
+    }
+
+    private func move(to nextPage: Page) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) { page = nextPage }
+    }
+
+    private enum Page {
+        case canvas, controls
+
+        var title: LocalizedStringKey { self == .canvas ? "Your canvas" : "Your tools" }
+        var progress: LocalizedStringKey { self == .canvas ? "1 of 2" : "2 of 2" }
+        var accessibleTitle: LocalizedStringKey {
+            self == .canvas ? "Your canvas, step 1 of 2" : "Your tools, step 2 of 2"
+        }
+    }
+}
+
+private extension View {
+    func strokeBubble(_ color: Color) -> some View {
+        overlay { Circle().strokeBorder(color) }
+            .accessibilityHidden(true)
+    }
+}

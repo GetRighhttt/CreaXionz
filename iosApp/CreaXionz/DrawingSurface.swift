@@ -1,0 +1,139 @@
+import SwiftUI
+import UIKit
+
+struct DrawingSurface: UIViewRepresentable {
+    let canvas: DrawingCanvasState
+    let onBegin: (CGPoint) -> Void
+    let onMove: ([CGPoint]) -> Void
+    let onEnd: (CGPoint) -> Void
+    let onCancel: () -> Void
+
+    func makeUIView(context: Context) -> DrawingTouchView {
+        DrawingTouchView()
+    }
+
+    func updateUIView(_ view: DrawingTouchView, context: Context) {
+        view.canvas = canvas
+        view.onBegin = onBegin
+        view.onMove = onMove
+        view.onEnd = onEnd
+        view.onCancel = onCancel
+    }
+}
+
+final class DrawingTouchView: UIView {
+    var canvas = DrawingCanvasState() {
+        didSet { setNeedsDisplay() }
+    }
+
+    var onBegin: ((CGPoint) -> Void)?
+    var onMove: (([CGPoint]) -> Void)?
+    var onEnd: ((CGPoint) -> Void)?
+    var onCancel: (() -> Void)?
+
+    private var activeTouch: UITouch?
+
+    init() {
+        super.init(frame: .zero)
+        isOpaque = true
+        contentMode = .redraw
+        isAccessibilityElement = true
+        accessibilityLabel = String(localized: "Drawing canvas")
+        accessibilityTraits.insert(.allowsDirectInteraction)
+        accessibilityDirectTouchOptions = .requiresActivation
+        accessibilityHint = String(localized: "Double-tap to activate the canvas, then tap or drag to draw.")
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("Use init() to create the drawing surface.")
+    }
+
+    override func draw(_ rect: CGRect) {
+        guard let context = UIGraphicsGetCurrentContext() else { return }
+        CanvasRenderer.draw(canvas, in: context, bounds: bounds)
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard activeTouch == nil, let touch = touches.first else { return }
+        activeTouch = touch
+        onBegin?(touch.location(in: self))
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = activeTouch, touches.contains(touch) else { return }
+        let samples = event?.coalescedTouches(for: touch) ?? [touch]
+        onMove?(samples.map { $0.location(in: self) })
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = activeTouch, touches.contains(touch) else { return }
+        activeTouch = nil
+        onEnd?(touch.location(in: self))
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = activeTouch, touches.contains(touch) else { return }
+        activeTouch = nil
+        onCancel?()
+    }
+}
+
+enum CanvasRenderer {
+    static func draw(_ canvas: DrawingCanvasState, in context: CGContext, bounds: CGRect) {
+        context.setFillColor(EditorTheme.paper.cgColor)
+        context.fill(bounds)
+
+        if let image = canvas.background, image.size.width > 0, image.size.height > 0 {
+            let scale = max(bounds.width / image.size.width, bounds.height / image.size.height)
+            let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+            let frame = CGRect(
+                x: bounds.midX - size.width / 2,
+                y: bounds.midY - size.height / 2,
+                width: size.width,
+                height: size.height
+            )
+            image.draw(in: frame)
+        }
+
+        context.setLineCap(.round)
+        context.setLineJoin(.round)
+        for stroke in canvas.strokes {
+            draw(stroke, in: context)
+        }
+        if let activeStroke = canvas.activeStroke {
+            draw(activeStroke, in: context)
+        }
+    }
+
+    static func png(_ canvas: DrawingCanvasState, size: CGSize, scale: CGFloat) async -> Data? {
+        await Task.detached(priority: .userInitiated) {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = scale
+            format.opaque = true
+            let renderer = UIGraphicsImageRenderer(size: size, format: format)
+            return renderer.pngData { context in
+                draw(canvas, in: context.cgContext, bounds: CGRect(origin: .zero, size: size))
+            }
+        }.value
+    }
+
+    private static func draw(_ stroke: CanvasStroke, in context: CGContext) {
+        if let dot = stroke.dot {
+            let radius = stroke.width / 2
+            context.setFillColor(stroke.color)
+            context.fillEllipse(in: CGRect(
+                x: dot.x - radius,
+                y: dot.y - radius,
+                width: stroke.width,
+                height: stroke.width
+            ))
+            return
+        }
+
+        context.setStrokeColor(stroke.color)
+        context.setLineWidth(stroke.width)
+        context.addPath(stroke.path)
+        context.strokePath()
+    }
+}

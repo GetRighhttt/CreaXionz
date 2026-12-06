@@ -1,5 +1,9 @@
 *.iml
 .gradle
+.kotlin
+/shared/build/
+/iosApp/build/
+xcuserdata/
 /local.properties
 /.idea/caches
 /.idea/libraries

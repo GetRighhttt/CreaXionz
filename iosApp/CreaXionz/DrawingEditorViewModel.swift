@@ -1,0 +1,216 @@
+import DrawingShared
+import ImageIO
+import PhotosUI
+import SwiftUI
+
+@MainActor
+@Observable
+final class DrawingEditorViewModel {
+    private(set) var state = DrawingEditorState()
+
+    @ObservationIgnored private let engine = DrawingEngine()
+    @ObservationIgnored private var renderedCommandCount = 0
+    @ObservationIgnored private var photoTask: Task<Void, Never>?
+    @ObservationIgnored private var exportTask: Task<Void, Never>?
+
+    deinit {
+        photoTask?.cancel()
+        exportTask?.cancel()
+    }
+
+    func selectColor(_ color: BrushColor) {
+        state.selectedColor = color
+    }
+
+    func selectBrushSize(_ size: BrushSize) {
+        state.brushSize = size
+    }
+
+    func beginStroke(at point: CGPoint) {
+        renderedCommandCount = 0
+        engine.beginStroke(
+            x: Float(point.x),
+            y: Float(point.y),
+            colorArgb: state.selectedColor.argb,
+            width: Float(state.brushSize.rawValue)
+        )
+        updateActiveStroke()
+    }
+
+    func moveStroke(through points: [CGPoint]) {
+        for point in points {
+            engine.moveStroke(x: Float(point.x), y: Float(point.y))
+        }
+        updateActiveStroke()
+    }
+
+    func endStroke(at point: CGPoint) {
+        guard let stroke = engine.activeStroke else { return }
+        engine.endStroke(x: Float(point.x), y: Float(point.y))
+        state.canvas.strokes.append(Self.renderStroke(stroke, commands: stroke.commands))
+        state.canvas.activeStroke = nil
+        updateHistoryControls()
+    }
+
+    func cancelStroke() {
+        engine.cancelStroke()
+        state.canvas.activeStroke = nil
+    }
+
+    func undo() {
+        guard engine.canUndo else { return }
+        engine.undo()
+        state.canvas.strokes.removeLast()
+        updateHistoryControls()
+    }
+
+    func redo() {
+        guard engine.canRedo else { return }
+        engine.redo()
+        if let stroke = engine.strokes.last {
+            state.canvas.strokes.append(Self.renderStroke(stroke, commands: stroke.commands))
+        }
+        updateHistoryControls()
+    }
+
+    func clear() {
+        engine.clear()
+        state.canvas.strokes.removeAll()
+        state.canvas.activeStroke = nil
+        updateHistoryControls()
+    }
+
+    func loadBackground(_ item: PhotosPickerItem) {
+        photoTask?.cancel()
+        state.isLoadingPhoto = true
+
+        photoTask = Task { [weak self] in
+            do {
+                guard let data = try await item.loadTransferable(type: Data.self) else {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+                try Task.checkCancellation()
+                guard let image = await Self.decodePhoto(data) else {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+                try Task.checkCancellation()
+                self?.state.canvas.background = image
+            } catch {
+                guard !Task.isCancelled else { return }
+                self?.state.notice = .backgroundFailed
+            }
+            self?.state.isLoadingPhoto = false
+        }
+    }
+
+    func removeBackground() {
+        photoTask?.cancel()
+        photoTask = nil
+        state.isLoadingPhoto = false
+        state.canvas.background = nil
+    }
+
+    func drawingToShare(canvasSize: CGSize, scale: CGFloat) -> DrawingShare {
+        DrawingShare(canvas: state.canvas, size: canvasSize, scale: scale)
+    }
+
+    func prepareExport(canvasSize: CGSize, scale: CGFloat) {
+        guard canvasSize.width > 0, canvasSize.height > 0,
+              !state.isPreparingExport, state.export == nil else { return }
+        let canvas = state.canvas
+        state.isPreparingExport = true
+        exportTask = Task { [weak self] in
+            let data = await CanvasRenderer.png(canvas, size: canvasSize, scale: scale)
+            guard !Task.isCancelled, let self else { return }
+            state.isPreparingExport = false
+            guard let data else {
+                state.notice = .exportFailed
+                return
+            }
+            state.export = DrawingExport(
+                document: DrawingPNG(data: data),
+                filename: "CreaXionz-\(Int(Date().timeIntervalSince1970 * 1_000))"
+            )
+        }
+    }
+
+    func finishExport(_ result: Result<URL, Error>) {
+        state.export = nil
+        switch result {
+        case .success: state.notice = .drawingSaved
+        case .failure: state.notice = .exportFailed
+        }
+    }
+
+    func cancelExport() {
+        state.export = nil
+    }
+
+    func dismissNotice() {
+        state.notice = nil
+    }
+
+    private func updateHistoryControls() {
+        state.canUndo = engine.canUndo
+        state.canRedo = engine.canRedo
+    }
+
+    private func updateActiveStroke() {
+        guard let stroke = engine.activeStroke else { return }
+        let commands = stroke.commands
+        guard commands.count != renderedCommandCount else { return }
+        renderedCommandCount = commands.count
+        state.canvas.activeStroke = Self.renderStroke(stroke, commands: commands)
+    }
+
+    private static func renderStroke(
+        _ stroke: DrawingStroke,
+        commands: [DrawingPathCommand]
+    ) -> CanvasStroke {
+        let path = CGMutablePath()
+        var firstPoint: CGPoint?
+        var extendsFromStart = false
+
+        for command in commands {
+            let point = CGPoint(x: CGFloat(command.x), y: CGFloat(command.y))
+            switch command.kind {
+            case .move:
+                firstPoint = point
+                path.move(to: point)
+            case .quad:
+                let control = CGPoint(x: CGFloat(command.controlX), y: CGFloat(command.controlY))
+                path.addQuadCurve(to: point, control: control)
+                extendsFromStart = true
+            case .line:
+                path.addLine(to: point)
+                extendsFromStart = extendsFromStart || point != firstPoint
+            default:
+                break
+            }
+        }
+
+        let argb = UInt32(bitPattern: stroke.colorArgb)
+        let alpha = CGFloat(argb >> 24) / 255
+        return CanvasStroke(
+            path: path.copy() ?? path,
+            dot: extendsFromStart ? nil : firstPoint,
+            color: UIColor(rgb: argb, alpha: alpha).cgColor,
+            width: CGFloat(stroke.width)
+        )
+    }
+
+    private nonisolated static func decodePhoto(_ data: Data) async -> UIImage? {
+        await Task.detached(priority: .userInitiated) {
+            let options = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: 4096
+            ] as CFDictionary
+            guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+                  let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else {
+                return nil
+            }
+            return UIImage(cgImage: image)
+        }.value
+    }
+}

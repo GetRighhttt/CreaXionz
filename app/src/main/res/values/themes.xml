@@ -1,5 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.DrawingApp" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.DrawingApp" parent="Theme.DrawingApp.Base" />
+
+    <style name="Theme.DrawingApp.Base" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand</item>
         <item name="colorOnPrimary">@color/on_brand</item>
         <item name="colorSecondary">@color/accent</item>
@@ -12,21 +15,31 @@
     </style>
 
     <style name="PaletteButton">
-        <item name="android:layout_width">42dp</item>
-        <item name="android:layout_height">42dp</item>
-        <item name="android:layout_margin">4dp</item>
-        <item name="android:contentDescription">@string/select_color</item>
-        <item name="android:padding">3dp</item>
-        <item name="android:scaleType">fitXY</item>
-        <item name="android:src">@drawable/pallet_normal</item>
-    </style>
-
-    <style name="ActionButton">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
-        <item name="android:layout_margin">3dp</item>
+        <item name="android:background">@drawable/palette_button_background</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:scaleType">fitXY</item>
+    </style>
+
+    <style name="EditorHeaderButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
         <item name="android:background">@drawable/action_button_background</item>
         <item name="android:padding">12dp</item>
         <item name="android:tint">@color/ink</item>
+    </style>
+
+    <style name="EditorCircularHeaderButton" parent="EditorHeaderButton">
+        <item name="android:background">@drawable/header_action_background</item>
+    </style>
+
+    <style name="EditorProgress" parent="Widget.AppCompat.ProgressBar">
+        <item name="android:layout_width">19dp</item>
+        <item name="android:layout_height">19dp</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:indeterminate">true</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:visibility">gone</item>
     </style>
 </resources>

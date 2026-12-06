@@ -1,35 +1,64 @@
-# KidCreations
+# CreaXionz
 
-KidCreations is an Android drawing app built around a custom `Canvas` view. It began as my first Udemy project. I later updated the app with undo and redo, image export, and light and dark themes.
+An offline drawing app for Android and iOS. Sketch on a blank canvas or draw over a photo, then save or share the result as a PNG.
+
+I started this project in a Udemy course as an Android app built around a custom `Canvas`. I rebuilt it as CreaXionz with native Android and iOS editors that share a Kotlin drawing engine.
+
+## Screenshots and demos
+
+| Android | iOS |
+| :---: | :---: |
+| <img src="docs/screenshots/android-editor.png" width="260" alt="CreaXionz on a Galaxy S21 FE in dark mode, with Share, Download, Photos, and a brush palette around a blank canvas"> | <img src="docs/screenshots/ios-editor.png" width="260" alt="CreaXionz on an iPhone 17 Pro in dark mode, with Share, Download, Photos, and a brush palette around a blank canvas"> |
+
+- Watch the [Android launch demo](docs/demo/android-launch.mp4?raw=true) to see the wordmark move from the splash screen into the toolbar.
+- See the [iPhone launch screen](docs/screenshots/ios-launch.png) with the centered CreaXionz wordmark.
+- Watch the [original Android app demo](KidsCreations.mp4?raw=true) to see the project before the multiplatform rebuild.
 
 ## Features
 
-- Draw strokes in different colors and sizes
-- Undo, redo, and clear the canvas
-- Choose a photo as the canvas background
-- Export the finished drawing as a PNG with Android's system file picker
-- Edge-to-edge layout with light and dark themes
-- No storage permissions required
+- Tap for a dot or drag to draw a stroke. Choose a color and brush size in the tool dock.
+- Undo or redo strokes, or clear the canvas after confirmation.
+- Choose a background through the system photo picker. Tap **Remove photo** to remove it while keeping the drawing.
+- Use **Download** to choose where to save a PNG, or **Share** to send the same canvas through the system share sheet.
+- Tap **?** for a two-step drawing guide. It opens as a dialog on Android and a sheet on iOS.
+- Use light or dark appearance. The wordmark animates on a fresh launch and respects reduced-motion settings.
 
-## Tech
+## Architecture and technology
 
-- Kotlin
-- Android custom views and `Canvas`
-- Activity Result APIs
-- Coroutines for file output
-- XML layouts with Material Components
-- Centralized dependency versions through a Gradle version catalog
+The Kotlin Multiplatform `:shared` module owns stroke smoothing, the active stroke, and undo and redo history. Each platform's ViewModel maps shared drawing state to a native render model and handles background photos and PNG export. The views handle touch input, rendering, and launch motion. A drawing session stays in memory until the user saves or shares it.
 
-## Build
+| Area | Implementation |
+| --- | --- |
+| Shared drawing engine | Kotlin Multiplatform with platform-independent stroke and path models |
+| Android editor | Android Views and XML, a custom `Canvas`, Android ViewModel, and `StateFlow` |
+| iOS editor | SwiftUI, a UIKit drawing surface backed by Core Graphics, and an observable Swift ViewModel |
+| Photo and PNG actions | Android Photo Picker, document picker, and Sharesheet. iOS `PhotosPicker`, `fileExporter`, and `ShareLink`. |
 
-Open the project in Android Studio and run the `app` configuration, or build from the command line:
-
-```shell
-./gradlew assembleDebug
+```text
+app/                   Android editor, drawing view, and file actions
+shared/src/commonMain/ Kotlin drawing engine and stroke models
+shared/src/commonTest/ Shared drawing tests
+iosApp/                SwiftUI editor, drawing surface, and Xcode project
+docs/                  Screenshots and launch demo
 ```
 
-The app currently compiles against Android 36 and supports Android 6.0 (API 23) and newer.
+## Run locally
 
-## App demo
+Use the Gradle wrapper with JDK 21. Android builds with SDK 36 and supports API 23 and later. The iOS app requires macOS and Xcode and supports iOS 17 and later.
 
-[Watch the latest app demo](./KidsCreations.mp4)
+```sh
+git clone https://github.com/GetRighhttt/GRDrawingApp.git
+cd GRDrawingApp
+```
+
+- Android: run the `app` configuration in Android Studio or build the debug APK with `./gradlew :app:assembleDebug`.
+- iOS: open `iosApp/CreaXionz.xcodeproj` and run the `CreaXionz` scheme. The Xcode build phase compiles the Kotlin framework. Select your development team before running on a physical device.
+
+## Verification and engineering notes
+
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest :shared:testAndroidHostTest
+xcodebuild -project iosApp/CreaXionz.xcodeproj -scheme CreaXionz -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+```
+
+The shared tests cover stroke smoothing, taps, stroke cancellation, undo and redo order, and clearing history. Device checks used a Galaxy S21 FE and an iPhone 17 Pro. On the Galaxy, I checked drawing, undo and redo, PNG export and sharing, photo removal, and the cold-launch animation. On the iPhone, I checked the editor layout and captured the wordmark during cold launch.

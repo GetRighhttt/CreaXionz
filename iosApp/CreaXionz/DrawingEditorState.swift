@@ -1,0 +1,119 @@
+import SwiftUI
+import UIKit
+
+struct DrawingEditorState {
+    var canvas = DrawingCanvasState()
+    var selectedColor = BrushColor.palette[0]
+    var brushSize = BrushSize.medium
+    var canUndo = false
+    var canRedo = false
+    var isLoadingPhoto = false
+    var isPreparingExport = false
+    var export: DrawingExport?
+    var notice: EditorNotice?
+}
+
+struct DrawingCanvasState: Sendable {
+    var background: UIImage?
+    var strokes: [CanvasStroke] = []
+    var activeStroke: CanvasStroke?
+}
+
+// The renderer publishes finished paths and reads them without mutation.
+struct CanvasStroke: @unchecked Sendable {
+    let path: CGPath
+    let dot: CGPoint?
+    let color: CGColor
+    let width: CGFloat
+}
+
+struct BrushColor: Identifiable, Equatable, Sendable {
+    let id: UInt32
+    let name: LocalizedStringResource
+
+    var color: Color { Color(uiColor: UIColor(rgb: id)) }
+    var argb: Int32 { Int32(bitPattern: 0xFF000000 | id) }
+
+    static let palette: [Self] = [
+        .init(id: 0x111827, name: "Black"),
+        .init(id: 0xDC2626, name: "Red"),
+        .init(id: 0xEA580C, name: "Orange"),
+        .init(id: 0xFACC15, name: "Yellow"),
+        .init(id: 0x16A34A, name: "Green"),
+        .init(id: 0x0891B2, name: "Teal"),
+        .init(id: 0x2563EB, name: "Blue"),
+        .init(id: 0x7C3AED, name: "Purple"),
+        .init(id: 0xDB2777, name: "Pink"),
+        .init(id: 0xFFFFFF, name: "White")
+    ]
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.id == rhs.id
+    }
+}
+
+enum BrushSize: CGFloat, CaseIterable, Identifiable {
+    case extraSmall = 4
+    case small = 8
+    case medium = 12
+    case large = 20
+    case extraLarge = 32
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .extraSmall: "Extra small"
+        case .small: "Small"
+        case .medium: "Medium"
+        case .large: "Large"
+        case .extraLarge: "Extra large"
+        }
+    }
+}
+
+enum EditorNotice: String, Identifiable {
+    case backgroundFailed
+    case drawingSaved
+    case exportFailed
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .backgroundFailed: "Couldn’t load the photo"
+        case .drawingSaved: "Drawing saved"
+        case .exportFailed: "Couldn’t save the drawing"
+        }
+    }
+}
+
+struct EditorTheme {
+    let isDark: Bool
+
+    static let paper = UIColor(rgb: 0xFFFEF7)
+
+    var surround: Color { color(light: 0xF1EDE3, dark: 0x191916) }
+    var dock: Color { color(light: 0xFAF7EF, dark: 0x24231F) }
+    var ink: Color { color(light: 0x27251F, dark: 0xF2EFE4) }
+    var border: Color { color(light: 0xDDD8CC, dark: 0x423F37) }
+    var tool: Color { color(light: 0xEDE7D9, dark: 0x39362E) }
+    var danger: Color { color(light: 0xA22C29, dark: 0xFFA8A2) }
+    var brand: Color { color(light: 0x5B5BD6, dark: 0xC4C3FF) }
+    var onBrand: Color { color(light: 0xFFFFFF, dark: 0x2C2B75) }
+
+    private func color(light: UInt32, dark: UInt32) -> Color {
+        Color(uiColor: UIColor(rgb: isDark ? dark : light))
+    }
+}
+
+extension UIColor {
+    convenience init(rgb: UInt32, alpha: CGFloat = 1) {
+        self.init(
+            red: CGFloat((rgb >> 16) & 0xFF) / 255,
+            green: CGFloat((rgb >> 8) & 0xFF) / 255,
+            blue: CGFloat(rgb & 0xFF) / 255,
+            alpha: alpha
+        )
+    }
+}

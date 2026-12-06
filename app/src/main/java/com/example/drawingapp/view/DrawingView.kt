@@ -2,73 +2,93 @@ package com.example.drawingapp.view
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
-import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
-import androidx.core.graphics.toColorInt
-import kotlin.math.abs
+import androidx.core.graphics.withScale
+import com.example.drawingapp.presentation.CanvasCommand
+import com.example.drawingapp.presentation.CanvasStroke
 
+/**
+ * Converts touch coordinates to logical units and renders the paths supplied by the editor.
+ * The view keeps a path cache so a move only appends new commands.
+ *
+ * @author Stefan Bayne
+ * @since 2022-06-15
+ */
 class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) {
-
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
         style = Paint.Style.STROKE
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
     }
-    private val paths = mutableListOf<Stroke>()
-    private val undonePaths = mutableListOf<Stroke>()
-    private var activePath: Stroke? = null
-    private var brushSize = 0f
-    private var brushColor = Color.BLACK
-    private var lastX = 0f
-    private var lastY = 0f
+    private var renderedStrokes = emptyList<RenderedStroke>()
+    private var lastStrokes = emptyList<CanvasStroke>()
+    private var renderedActive: RenderedStroke? = null
+    private var activePointerId = MotionEvent.INVALID_POINTER_ID
+
+    internal var onBeginStroke: ((Float, Float) -> Unit)? = null
+    internal var onMoveStroke: ((Float, Float) -> Unit)? = null
+    internal var onEndStroke: ((Float, Float) -> Unit)? = null
+    internal var onCancelStroke: (() -> Unit)? = null
+
+    internal fun render(strokes: List<CanvasStroke>, active: CanvasStroke?) {
+        if (strokes !== lastStrokes) {
+            val existing = renderedStrokes.associateBy(RenderedStroke::id)
+            renderedStrokes = strokes.map { stroke ->
+                val previous = existing[stroke.id] ?: renderedActive?.takeIf { it.id == stroke.id }
+                (previous ?: RenderedStroke(stroke)).apply { append(stroke) }
+            }
+            lastStrokes = strokes
+        }
+        renderedActive = active?.let { stroke ->
+            val previous = renderedActive?.takeIf { it.id == stroke.id }
+            (previous ?: RenderedStroke(stroke)).apply { append(stroke) }
+        }
+        postInvalidateOnAnimation()
+    }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        paths.forEach { drawStroke(canvas, it) }
-        activePath?.let { drawStroke(canvas, it) }
+        val density = resources.displayMetrics.density
+        canvas.withScale(density, density) {
+            renderedStrokes.forEach { drawStroke(this, it) }
+            renderedActive?.let { drawStroke(this, it) }
+        }
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        val density = resources.displayMetrics.density
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent.requestDisallowInterceptTouchEvent(true)
-                lastX = event.x
-                lastY = event.y
-                activePath = Stroke(brushColor, brushSize).apply { moveTo(lastX, lastY) }
+                activePointerId = event.getPointerId(0)
+                onBeginStroke?.invoke(event.x / density, event.y / density)
             }
             MotionEvent.ACTION_MOVE -> {
-                val path = activePath ?: return false
-                if (abs(event.x - lastX) >= TOUCH_TOLERANCE ||
-                    abs(event.y - lastY) >= TOUCH_TOLERANCE
-                ) {
-                    path.quadTo(lastX, lastY, (event.x + lastX) / 2f, (event.y + lastY) / 2f)
-                    lastX = event.x
-                    lastY = event.y
+                val index = event.findPointerIndex(activePointerId)
+                if (index >= 0) {
+                    onMoveStroke?.invoke(event.getX(index) / density, event.getY(index) / density)
                 }
             }
-            MotionEvent.ACTION_UP -> {
-                activePath?.let {
-                    it.lineTo(event.x, event.y)
-                    paths += it
-                    undonePaths.clear()
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                val index = event.actionIndex
+                if (event.getPointerId(index) == activePointerId) {
+                    onEndStroke?.invoke(event.getX(index) / density, event.getY(index) / density)
+                    releasePointer()
+                    performClick()
                 }
-                activePath = null
-                parent.requestDisallowInterceptTouchEvent(false)
-                performClick()
             }
-            MotionEvent.ACTION_CANCEL -> {
-                activePath = null
-                parent.requestDisallowInterceptTouchEvent(false)
-            }
-            else -> return false
+            MotionEvent.ACTION_CANCEL -> cancelTouch()
         }
-        invalidate()
         return true
+    }
+
+    override fun onDetachedFromWindow() {
+        cancelTouch()
+        super.onDetachedFromWindow()
     }
 
     override fun performClick(): Boolean {
@@ -76,44 +96,61 @@ class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         return true
     }
 
-    fun undo() {
-        paths.removeLastOrNull()?.let(undonePaths::add)
-        invalidate()
+    private fun cancelTouch() {
+        if (activePointerId == MotionEvent.INVALID_POINTER_ID) return
+        onCancelStroke?.invoke()
+        releasePointer()
     }
 
-    fun redo() {
-        undonePaths.removeLastOrNull()?.let(paths::add)
-        invalidate()
+    private fun releasePointer() {
+        activePointerId = MotionEvent.INVALID_POINTER_ID
+        parent?.requestDisallowInterceptTouchEvent(false)
     }
 
-    fun clear() {
-        paths.clear()
-        undonePaths.clear()
-        activePath = null
-        invalidate()
-    }
-
-    fun hasDrawing(): Boolean = paths.isNotEmpty() || activePath != null
-
-    fun setSizeForBrush(sizeInDp: Float) {
-        brushSize = TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP, sizeInDp, resources.displayMetrics
-        )
-    }
-
-    fun setColor(colorValue: String) {
-        brushColor = colorValue.toColorInt()
-    }
-
-    private fun drawStroke(canvas: Canvas, stroke: Stroke) {
+    private fun drawStroke(canvas: Canvas, stroke: RenderedStroke) {
         paint.color = stroke.color
         paint.strokeWidth = stroke.width
-        canvas.drawPath(stroke, paint)
+        val dot = stroke.dot
+        if (dot != null) {
+            paint.style = Paint.Style.FILL
+            canvas.drawCircle(dot.x, dot.y, stroke.width / 2f, paint)
+            paint.style = Paint.Style.STROKE
+        } else {
+            canvas.drawPath(stroke.path, paint)
+        }
     }
 
-    private class Stroke(val color: Int, val width: Float) : Path()
+    private class RenderedStroke(stroke: CanvasStroke) {
+        val id = stroke.id
+        val color = stroke.color
+        val width = stroke.width
+        val path = Path()
+        var dot: CanvasCommand.Move? = null
+            private set
 
-    private companion object {
-        const val TOUCH_TOLERANCE = 4f
+        private var firstPoint: CanvasCommand.Move? = null
+        private var commandCount = 0
+
+        fun append(stroke: CanvasStroke) {
+            for (index in commandCount until stroke.commands.size) {
+                when (val command = stroke.commands[index]) {
+                    is CanvasCommand.Move -> {
+                        firstPoint = command
+                        dot = command
+                        path.moveTo(command.x, command.y)
+                    }
+                    is CanvasCommand.Quad -> {
+                        dot = null
+                        path.quadTo(command.controlX, command.controlY, command.x, command.y)
+                    }
+                    is CanvasCommand.Line -> {
+                        val start = firstPoint
+                        dot = start?.takeIf { index == 1 && it.x == command.x && it.y == command.y }
+                        path.lineTo(command.x, command.y)
+                    }
+                }
+            }
+            commandCount = stroke.commands.size
+        }
     }
 }
