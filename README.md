@@ -8,9 +8,9 @@ I started this project in a Udemy course as an Android app built around a custom
 
 ## Screenshots and demos
 
-| Android | iOS |
-| :---: | :---: |
-| <img src="docs/screenshots/android-editor.png" width="260" alt="CreaXionz on a Galaxy S21 FE in dark mode, with Share, Download, Photos, and a brush palette around a blank canvas"> | <img src="docs/screenshots/ios-editor.png" width="260" alt="CreaXionz on an iPhone 17 Pro in dark mode, with Share, Download, Photos, and a brush palette around a blank canvas"> |
+| Android editor | iOS welcome | iOS editor |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/android-editor.png" width="240" alt="CreaXionz on a Galaxy S21 FE with a blank canvas and drawing tools"> | <img src="docs/screenshots/ios-welcome.png" width="240" alt="First-launch welcome showing a marked-up camper van photo, Start Drawing, and Try a Sample Photo"> | <img src="docs/screenshots/ios-editor.png" width="240" alt="An orange sun drawn over the sample camper van photo in the iPhone editor"> |
 
 - Watch the [Android launch demo](docs/demo/android-launch.mp4?raw=true) to see the wordmark move from the splash screen into the toolbar.
 - See the [iPhone launch screen](docs/screenshots/ios-launch.png) with the centered CreaXionz wordmark.
