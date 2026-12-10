@@ -18,9 +18,6 @@ struct WordmarkBounds: PreferenceKey {
 
 struct WordmarkEntrance: View {
     static let startingScale: CGFloat = 1.8
-    private static let centeredHold = Duration.milliseconds(480)
-    private static let glideDuration = 0.42
-    private static let landingDuration = 0.21
 
     @Environment(\.scenePhase) private var scenePhase
     let destination: CGRect
@@ -30,17 +27,9 @@ struct WordmarkEntrance: View {
     let onFinish: () -> Void
     @State private var playing = false
 
-    private struct Motion {
-        var progress: CGFloat = 0
-        var rattle: CGFloat = 0
-        var backdropOpacity: Double = 1
-    }
-
     var body: some View {
-        KeyframeAnimator(initialValue: Motion(), trigger: playing) { motion in
-            // Match the Android deceleration curve for the glide.
-            let remaining = 1 - motion.progress
-            let distance = remaining * remaining
+        KeyframeAnimator(initialValue: WordmarkEntranceMotion(), trigger: playing) { motion in
+            let distance = motion.remainingDistance
             ZStack {
                 backdrop.opacity(motion.backdropOpacity)
                 EditorWordmark()
@@ -52,28 +41,15 @@ struct WordmarkEntrance: View {
                     )
             }
         } keyframes: { _ in
-            KeyframeTrack(\.progress) {
-                LinearKeyframe(1, duration: Self.glideDuration)
-            }
-            KeyframeTrack(\.rattle) {
-                LinearKeyframe(0, duration: Self.glideDuration)
-                CubicKeyframe(10, duration: 0.035, startVelocity: 0, endVelocity: 0)
-                CubicKeyframe(-8, duration: 0.05, startVelocity: 0, endVelocity: 0)
-                CubicKeyframe(4, duration: 0.055, startVelocity: 0, endVelocity: 0)
-                CubicKeyframe(0, duration: 0.07, startVelocity: 0, endVelocity: 0)
-            }
-            KeyframeTrack(\.backdropOpacity) {
-                LinearKeyframe(1, duration: 0.17)
-                LinearKeyframe(0, duration: 0.15)
-            }
+            WordmarkEntranceKeyframes()
         }
         .background { WordmarkTouchObserver(onTouch: onFinish) }
         .task(id: scenePhase) {
             guard scenePhase == .active, onStart() else { return }
             do {
-                try await Task.sleep(for: Self.centeredHold)
+                try await Task.sleep(for: WordmarkEntranceTiming.centeredHold)
                 playing = true
-                try await Task.sleep(for: .seconds(Self.glideDuration + Self.landingDuration))
+                try await Task.sleep(for: WordmarkEntranceTiming.travelDuration)
                 onFinish()
             } catch {
                 // The editor settles the title when the scene becomes inactive.

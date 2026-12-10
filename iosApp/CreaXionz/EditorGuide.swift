@@ -99,7 +99,7 @@ struct EditorGuide: View {
         .presentationDetents([.medium, .large])
         .presentationBackground(theme.surround)
         .onAppear {
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { appeared = true }
+            withAnimation(reduceMotion ? nil : .editorGuideEntrance) { appeared = true }
         }
     }
 
@@ -119,7 +119,7 @@ struct EditorGuide: View {
     }
 
     private func move(to nextPage: Page) {
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) { page = nextPage }
+        withAnimation(reduceMotion ? nil : .editorGuidePageChange) { page = nextPage }
     }
 
     private enum Page {

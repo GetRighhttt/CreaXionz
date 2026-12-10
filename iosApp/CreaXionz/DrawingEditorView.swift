@@ -9,13 +9,13 @@ struct DrawingEditorView: View {
     @Environment(\.scenePhase) private var scenePhase
     @ScaledMetric(relativeTo: .title3) private var titlePointSize = 20.0
     @AccessibilityFocusState private var guideFocused: Bool
-    @State private var viewModel = DrawingEditorViewModel()
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var canvasSize = CGSize.zero
     @State private var showsClearConfirmation = false
     @State private var showsExporter = false
     @State private var showsGuide = false
     @State private var animatingWordmark = false
+    let viewModel: DrawingEditorViewModel
     @Binding var presentedWordmark: Bool
 
     private var theme: EditorTheme { EditorTheme(isDark: colorScheme == .dark) }
@@ -232,7 +232,7 @@ struct DrawingEditorView: View {
                                 width: brushPreviewDiameter,
                                 height: brushPreviewDiameter
                             )
-                            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: brushPreviewDiameter)
+                            .animation(reduceMotion ? nil : .brushPreviewResize, value: brushPreviewDiameter)
                     }
                     .padding(.horizontal, 12)
                     .frame(minWidth: 44, minHeight: 44)
@@ -286,7 +286,7 @@ struct DrawingEditorView: View {
                 .overlay {
                     Circle()
                         .strokeBorder(selected ? theme.ink : .clear, lineWidth: 2)
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: selected)
+                        .animation(reduceMotion ? nil : .drawingToolSelection, value: selected)
                 }
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())

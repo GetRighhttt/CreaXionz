@@ -80,6 +80,10 @@ final class DrawingEditorViewModel {
         updateHistoryControls()
     }
 
+    func loadSampleBackground() {
+        state.canvas.background = UIImage(resource: .welcomeSample)
+    }
+
     func loadBackground(_ item: PhotosPickerItem) {
         photoTask?.cancel()
         state.isLoadingPhoto = true
