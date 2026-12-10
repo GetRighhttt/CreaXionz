@@ -13,7 +13,7 @@
 - The icon is a square crop of a drawing made in CreaXionz.
 - Xcode validated the archive with App Store Connect. The App Store-signed IPA is at `build/apple-release/1.0.1-3/AppStore/CreaXionz.ipa`.
 - Build 3 installed and launched on an iPhone 17 Pro running iOS 27.3 (24C65). The drawing guide, brush controls, drawing, undo, redo, clear, and PNG export to On My iPhone passed.
-- The 1.0.1 draft is saved in Prepare for Submission. Xcode recorded a canceled upload, and build 3 was absent from the App Store Connect build list when checked.
+- Build 3 uploaded and is selected in the saved 1.0.1 draft. The App Store Connect icon preview matches the drawing. The draft is in Prepare for Submission.
 
 ## Version 1.0 (2)
 
