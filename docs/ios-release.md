@@ -16,4 +16,6 @@ The sample photo is bundled with the app and works offline. No account, purchase
 
 - The signed archive uploaded successfully, and build 2 is selected for version 1.0 in App Store Connect.
 - Build 2 installed on an iPhone 17 Pro and showed the new welcome. The iPhone runs iOS 27.3 beta.
-- The build 2 review notes are saved. The walkthrough recording and new listing screenshots are pending.
+- Submitted to App Review at 7:20 PM Central. App Store Connect showed **Waiting for Review**.
+- App Review Information includes the 27-second physical-device walkthrough and notes for build 2. The clip shows the welcome, sample photo, brush controls, drawing, undo, and redo. The notes explain PNG export.
+- The iPhone listing has seven screenshots, including six new images from build 2. The existing iPad screenshot remains in the 13-inch slot.
