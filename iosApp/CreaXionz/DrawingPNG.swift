@@ -1,6 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Captures the canvas when sharing starts and renders its PNG when the transfer requests it.
 struct DrawingShare: Transferable {
     let canvas: DrawingCanvasState
     let size: CGSize

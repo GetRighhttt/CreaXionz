@@ -19,7 +19,7 @@ struct DrawingCanvasState: Sendable {
     var activeStroke: CanvasStroke?
 }
 
-// The renderer publishes finished paths and reads them without mutation.
+/// Shares completed paths with background PNG rendering; paths are never mutated after publication.
 struct CanvasStroke: @unchecked Sendable {
     let path: CGPath
     let dot: CGPoint?
@@ -72,7 +72,7 @@ enum BrushSize: CGFloat, CaseIterable, Identifiable {
     }
 }
 
-enum EditorNotice: String, Identifiable {
+enum EditorNotice: Identifiable {
     case backgroundFailed
     case drawingSaved
     case exportFailed

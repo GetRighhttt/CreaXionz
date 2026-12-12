@@ -3,6 +3,7 @@ import ImageIO
 import PhotosUI
 import SwiftUI
 
+/// Owns stroke history, photo loading, and PNG export while publishing display-ready canvas state.
 @MainActor
 @Observable
 final class DrawingEditorViewModel {
