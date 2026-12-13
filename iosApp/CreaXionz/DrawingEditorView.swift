@@ -329,8 +329,9 @@ struct DrawingEditorView: View {
                 ))
                 .toggleStyle(.button)
                 .font(.caption.weight(.semibold))
+                .lineLimit(1)
                 .accessibilityLabel("Blend colors")
-                .frame(width: 56)
+                .frame(minWidth: 80)
                 .frame(minHeight: 44)
                 Menu {
                     ForEach(BrushSize.allCases) { size in

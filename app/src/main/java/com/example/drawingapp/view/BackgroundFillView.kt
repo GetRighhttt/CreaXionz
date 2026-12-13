@@ -99,7 +99,7 @@ class BackgroundFillView(context: Context, attrs: AttributeSet) : View(context, 
     }
 
     private fun drawPhoto(canvas: Canvas, photo: Bitmap) {
-        val scale = max(width.toFloat() / photo.width, height.toFloat() / photo.height) * zoom
+        val scale = minOf(width.toFloat() / photo.width, height.toFloat() / photo.height) * zoom
         val photoWidth = photo.width * scale
         val photoHeight = photo.height * scale
         canvas.drawBitmap(photo, null, RectF(

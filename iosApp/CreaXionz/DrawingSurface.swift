@@ -182,14 +182,14 @@ enum CanvasRenderer {
         }.value
     }
 
-    /// Centers the photo with an aspect-fill crop beneath the canvas strokes.
+    /// Fits the entire photo inside the canvas while preserving its aspect ratio.
     private static func drawBackground(_ image: UIImage?, in bounds: CGRect) {
         if
             let image,
             image.size.width > 0,
             image.size.height > 0
         {
-            let scale = max(bounds.width / image.size.width, bounds.height / image.size.height)
+            let scale = min(bounds.width / image.size.width, bounds.height / image.size.height)
             let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
             let frame = CGRect(
                 x: bounds.midX - size.width / 2,
