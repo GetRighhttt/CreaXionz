@@ -1,3 +1,10 @@
+//
+//  DrawingSurface.swift
+//  CreaXionz
+//
+//  Created by Stefan Bayne on 12/5/26.
+//
+
 import SwiftUI
 import UIKit
 
@@ -84,21 +91,7 @@ enum CanvasRenderer {
         context.setFillColor(EditorTheme.paper.cgColor)
         context.fill(bounds)
 
-        if
-            let image = canvas.background,
-            image.size.width > 0,
-            image.size.height > 0
-        {
-            let scale = max(bounds.width / image.size.width, bounds.height / image.size.height)
-            let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-            let frame = CGRect(
-                x: bounds.midX - size.width / 2,
-                y: bounds.midY - size.height / 2,
-                width: size.width,
-                height: size.height
-            )
-            image.draw(in: frame)
-        }
+        drawBackground(canvas.background, in: bounds)
 
         context.setLineCap(.round)
         context.setLineJoin(.round)
@@ -120,6 +113,25 @@ enum CanvasRenderer {
                 draw(canvas, in: context.cgContext, bounds: CGRect(origin: .zero, size: size))
             }
         }.value
+    }
+
+    /// Centers the photo with an aspect-fill crop beneath the canvas strokes.
+    private static func drawBackground(_ image: UIImage?, in bounds: CGRect) {
+        if
+            let image,
+            image.size.width > 0,
+            image.size.height > 0
+        {
+            let scale = max(bounds.width / image.size.width, bounds.height / image.size.height)
+            let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+            let frame = CGRect(
+                x: bounds.midX - size.width / 2,
+                y: bounds.midY - size.height / 2,
+                width: size.width,
+                height: size.height
+            )
+            image.draw(in: frame)
+        }
     }
 
     private static func draw(_ stroke: CanvasStroke, in context: CGContext) {
