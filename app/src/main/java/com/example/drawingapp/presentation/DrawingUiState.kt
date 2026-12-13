@@ -36,7 +36,3 @@ internal data class DrawingUiState(
         val PAPER_COLOR: Int = 0xFFFFFEF7.toInt()
     }
 }
-
-internal enum class DrawingTool { BRUSH, ERASER, FILL }
-
-internal data class BackgroundFillRequest(val x: Float, val y: Float, val color: Int)

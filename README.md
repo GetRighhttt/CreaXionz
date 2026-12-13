@@ -18,7 +18,10 @@ I started this project in a Udemy course as an Android app built around a custom
 
 ## Features
 
-- Tap for a dot or drag to draw a stroke. Choose a color and brush size in the tool dock.
+- Tap for a dot or drag to draw a stroke. Choose a color and brush size in the tool dock, or pick and save custom colors.
+- Pinch to zoom without changing the drawing or selected color. Erase with adjustable sizes, and toggle color blending.
+- Fill the canvas background with an animated tap, remove the fill, or choose whether a fill stays behind or replaces a photo.
+- Hide the tool layout for more canvas space, then show it again when needed.
 - Undo or redo strokes, or clear the canvas after confirmation.
 - Choose a background through the system photo picker. Tap **Remove photo** to remove it while keeping the drawing.
 - Use **Download** to choose where to save a PNG, or **Share** to send the same canvas through the system share sheet.

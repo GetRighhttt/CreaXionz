@@ -471,11 +471,13 @@ class MainActivity : AppCompatActivity() {
         val previousZoom = binding.drawingView.setZoomForExport(1f)
         binding.ivBackground.scaleX = 1f
         binding.ivBackground.scaleY = 1f
-        val bitmap = drawing.drawToBitmap(Bitmap.Config.ARGB_8888)
-        binding.drawingView.setZoomForExport(previousZoom)
-        binding.ivBackground.scaleX = previousZoom
-        binding.ivBackground.scaleY = previousZoom
-        return bitmap
+        return try {
+            drawing.drawToBitmap(Bitmap.Config.ARGB_8888)
+        } finally {
+            binding.drawingView.setZoomForExport(previousZoom)
+            binding.ivBackground.scaleX = previousZoom
+            binding.ivBackground.scaleY = previousZoom
+        }
     }
 
     private fun openShareSheet(uri: Uri) {
