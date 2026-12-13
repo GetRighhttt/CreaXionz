@@ -9,10 +9,10 @@
 - Automatic release after approval and immediate availability to all users are selected in the draft.
 - The new 1024 × 1024 app icon is in the asset catalog.
 - An unsigned Release archive of build 4 compiled successfully on December 13, 2026. A signed build-5 archive was exported and installed on an iPhone 17 Pro.
-- The App Store Connect description, What's New copy, and App Review notes now describe the new tools. The obsolete build-2 walkthrough claim was removed; a new build-5 recording still needs attachment before submission.
+- The App Store Connect description, What's New copy, and App Review notes describe the new tools. A build-5 physical-device walkthrough is attached to App Review Information and its saved attachment was verified.
 - App Store Connect shows builds 4 and 5 as **Ready to Submit**. The 1.0.2 draft saved build 5 as its selected build on December 13, 2026.
 - On the physical iPhone 17 Pro running build 1.0.2 (5), the user confirmed the same imported photo fits in the canvas after pinch zoom and appears correctly in the saved or shared PNG. A device screenshot independently showed the photo fitted within the canvas.
-- A temporary XCUI test passed on the physical iPhone 17 Pro with build 5: launch, bundled sample photo, red stroke, Undo, Redo, and Save PNG. A native QuickTime recording captured that flow. The raw local movie is `/tmp/CreaXionz-1.0.2-5-App-Review.mov`; a trimmed local copy is `/tmp/CreaXionz-1.0.2-5-Review-Clean.mov`. The trimmed copy and App Review attachment still need verification.
+- A temporary XCUI test passed on the physical iPhone 17 Pro with build 5: launch, bundled sample photo, red stroke, Undo, Redo, and Save PNG. A native QuickTime recording captured that flow and is saved in App Review Information. The raw local movie is `/tmp/CreaXionz-1.0.2-5-App-Review.mov`; a trimmed local copy is `/tmp/CreaXionz-1.0.2-5-Review-Clean.mov`.
 - The draft still has seven older iPhone screenshots and one older 13-inch iPad screenshot. A 13-inch iPad Pro simulator check found Blend wrapping in build 4; the wider control renders on one line in the build-5 editor. A full iPad flow and refreshed store media are still pending.
 
 ### Candidate checks before upload
@@ -20,7 +20,7 @@
 1. Complete a physical-device walkthrough of brush sizes and colors, saved color removal, blending, eraser sizes, fill and Remove fill, photo keep/replace choices, hide/show controls, and undo/redo. The imported-photo fit, pinch zoom, and PNG export check passed on build 5.
 2. Open an exported PNG that includes fill, photo, and strokes to verify its complete composition.
 3. Check the iPad layout and refresh screenshots that no longer match the editor.
-4. Verify the trimmed physical-device walkthrough, attach it to App Review Information, and update the current reviewer notes to describe the attached build-5 clip.
+4. Refresh the iPhone and iPad store screenshots with build-5 media.
 5. Verify the selected build, reviewer attachment, and refreshed store media in the saved draft before submission.
 
 ## Version 1.0.1 (3)
