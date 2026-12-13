@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Add fine and large brush sizes, custom saved colors, color blending, and pinch zoom on iOS and Android.
+- Add an eraser with five independent sizes and undo and redo support.
+- Add a hide and show control for the editor chrome while keeping the canvas geometry stable.
+- Record the December 13 implementation window in [the work log](docs/work-log.md).
+
 ## iOS 1.0.1 (3)
 
 - Replace the app icon with a square crop of a drawing made in CreaXionz.

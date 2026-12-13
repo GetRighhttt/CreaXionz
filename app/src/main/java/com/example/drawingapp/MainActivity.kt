@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.net.Uri
@@ -15,6 +16,9 @@ import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.widget.ImageButton
 import android.widget.ProgressBar
+import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
@@ -56,8 +60,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private var colorButtons: List<Pair<Int, ImageButton>> = emptyList()
     private var renderedColor: Int? = null
+    private var renderedSavedColors: List<Int> = emptyList()
     private var renderedBackground: Bitmap? = null
     private var renderedBrushSize: Int? = null
+    private var toolsHidden = false
     private var wordmarkEntrance: WordmarkEntrance? = null
 
     private val chooseBackground = registerForActivityResult(
@@ -79,6 +85,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
         applySystemBarInsets()
         setupEditor()
+        setToolsHidden(savedInstanceState?.getBoolean(TOOLS_HIDDEN_KEY) == true, animated = false)
         if (WordmarkEntrance.claimFirstEditor() && savedInstanceState == null) {
             val accessibility = getSystemService(AccessibilityManager::class.java)
             if (animationsEnabled() && accessibility?.isTouchExplorationEnabled != true) {
@@ -146,6 +153,11 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(TOOLS_HIDDEN_KEY, toolsHidden)
+        super.onSaveInstanceState(outState)
+    }
+
     private fun setupEditor() = with(binding) {
         flDrawingViewContainer.clipToOutline = true
         setupColorPalette()
@@ -153,12 +165,22 @@ class MainActivity : AppCompatActivity() {
         drawingView.onMoveStroke = viewModel::moveStroke
         drawingView.onEndStroke = viewModel::endStroke
         drawingView.onCancelStroke = viewModel::cancelStroke
+        drawingView.onZoomChanged = { zoom ->
+            ivBackground.scaleX = zoom
+            ivBackground.scaleY = zoom
+        }
         ibGallery.setOnClickListener {
             chooseBackground.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
+        ibHideTools.setOnClickListener { setToolsHidden(true) }
+        showTools.setOnClickListener { setToolsHidden(false) }
         ibUndo.setOnClickListener { viewModel.undo() }
         ibRedo.setOnClickListener { viewModel.redo() }
         ibBrushDialog.setOnClickListener { showBrushSizeChooserDialog() }
+        ibColorWheel.setOnClickListener { showColorPicker() }
+        blendColors.setOnCheckedChangeListener { _, checked -> viewModel.setBlendColors(checked) }
+        eraserMode.setOnCheckedChangeListener { _, checked -> viewModel.setErasing(checked) }
+        eraserSize.setOnClickListener { showEraserSizeChooserDialog() }
         ibGuide.setOnClickListener { EditorGuideDialog(this@MainActivity, animationsEnabled()).show() }
         ibClear.setOnClickListener { confirmClearCanvas() }
         removeBackground.setOnClickListener { viewModel.removeBackground() }
@@ -168,6 +190,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun render(state: DrawingUiState) = with(binding) {
         drawingView.render(state.strokes, state.activeStroke)
+        if (renderedSavedColors != state.savedColors) {
+            setupColorPalette()
+            renderedSavedColors = state.savedColors
+            renderedColor = null
+        }
         if (renderedColor != state.brushColor) {
             colorButtons.forEach { (color, button) -> button.isSelected = color == state.brushColor }
             renderedColor = state.brushColor
@@ -177,6 +204,10 @@ class MainActivity : AppCompatActivity() {
             renderedBackground = state.background
         }
         removeBackground.isVisible = state.background != null
+        if (blendColors.isChecked != state.blendColors) blendColors.isChecked = state.blendColors
+        if (eraserMode.isChecked != state.isErasing) eraserMode.isChecked = state.isErasing
+        eraserSize.isVisible = state.isErasing
+        ViewCompat.setStateDescription(eraserSize, resources.getStringArray(R.array.eraser_size_labels)[state.eraserSizeIndex])
         if (renderedBrushSize != state.brushSizeIndex) {
             val size = resources.getStringArray(R.array.brush_size_labels)[state.brushSizeIndex]
             ViewCompat.setStateDescription(ibBrushDialog, size)
@@ -247,8 +278,27 @@ class MainActivity : AppCompatActivity() {
     private fun setupColorPalette() {
         val density = resources.displayMetrics.density
         val outline = ContextCompat.getColor(this, R.color.outline)
+        binding.llPaintColors.children.filterIsInstance<ImageButton>()
+            .filter { it.tag == null }.toList().forEach(binding.llPaintColors::removeView)
+        viewModel.uiState.value.savedColors.forEach { saved ->
+            val button = ImageButton(this).apply {
+                layoutParams = LinearLayout.LayoutParams((48 * density).roundToInt(), (48 * density).roundToInt())
+                setBackgroundResource(R.drawable.palette_button_background)
+                contentDescription = getString(R.string.save_color)
+                setOnLongClickListener {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setMessage(R.string.remove_saved_color)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.remove_saved_color) { _, _ -> viewModel.removeColor(saved) }
+                        .show()
+                    true
+                }
+            }
+            button.setTag(R.id.saved_color_tag, saved)
+            binding.llPaintColors.addView(button)
+        }
         colorButtons = binding.llPaintColors.children.filterIsInstance<ImageButton>().map { button ->
-            val color = button.tag.toString().toColorInt()
+            val color = (button.getTag(R.id.saved_color_tag) as? Int) ?: button.tag.toString().toColorInt()
             val swatch = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(color)
@@ -260,12 +310,100 @@ class MainActivity : AppCompatActivity() {
         }.toList()
     }
 
+    private fun setToolsHidden(hidden: Boolean, animated: Boolean = animationsEnabled()) = with(binding) {
+        toolsHidden = hidden
+        wordmarkEntrance?.finish()
+        val offset = 16f * resources.displayMetrics.density
+        val controls = listOf(editorHeader to -offset, editorDock to offset)
+
+        controls.forEach { (view, shift) ->
+            view.animate().cancel()
+            if (!animated) {
+                view.isVisible = !hidden
+                view.alpha = if (hidden) 0f else 1f
+                view.translationY = if (hidden) shift else 0f
+            } else if (hidden) {
+                view.animate().alpha(0f).translationY(shift).setDuration(220)
+                    .withEndAction { view.isVisible = false }.start()
+            } else {
+                view.isVisible = true
+                view.alpha = 0f
+                view.translationY = shift
+                view.animate().alpha(1f).translationY(0f).setDuration(220).start()
+            }
+        }
+
+        showTools.animate().cancel()
+        if (!animated) {
+            showTools.isVisible = hidden
+            showTools.alpha = if (hidden) 1f else 0f
+        } else if (hidden) {
+            showTools.isVisible = true
+            showTools.alpha = 0f
+            showTools.animate().alpha(1f).setDuration(220).start()
+        } else {
+            showTools.animate().alpha(0f).setDuration(180)
+                .withEndAction { showTools.isVisible = false }.start()
+        }
+    }
+
+    private fun showColorPicker() {
+        val density = resources.displayMetrics.density
+        val current = viewModel.uiState.value.brushColor
+        val hsv = FloatArray(3)
+        Color.colorToHSV(current, hsv)
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((24 * density).roundToInt(), 0, (24 * density).roundToInt(), 0)
+        }
+        val preview = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, (48 * density).roundToInt())
+        }
+        container.addView(preview)
+        fun updatePreview() { preview.setBackgroundColor(Color.HSVToColor(hsv)) }
+        updatePreview()
+        listOf(R.string.hue, R.string.saturation, R.string.brightness).forEachIndexed { index, label ->
+            container.addView(TextView(this).apply { setText(label) })
+            val slider = SeekBar(this).apply {
+                max = if (index == 0) 360 else 100
+                progress = if (index == 0) hsv[0].roundToInt() else (hsv[index] * 100).roundToInt()
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(bar: SeekBar?, value: Int, fromUser: Boolean) {
+                        hsv[index] = if (index == 0) value.toFloat() else value / 100f
+                        updatePreview()
+                    }
+                    override fun onStartTrackingTouch(bar: SeekBar?) = Unit
+                    override fun onStopTrackingTouch(bar: SeekBar?) = Unit
+                })
+            }
+            container.addView(slider)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.color_wheel)
+            .setView(container)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.save_color) { _, _ -> viewModel.saveColor(Color.HSVToColor(hsv)) }
+            .show()
+    }
+
     private fun showBrushSizeChooserDialog() {
         val sizes = resources.getStringArray(R.array.brush_size_labels)
         AlertDialog.Builder(this)
             .setTitle(R.string.brush_size)
             .setSingleChoiceItems(sizes, viewModel.uiState.value.brushSizeIndex) { dialog, index ->
                 viewModel.selectBrushSize(index)
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showEraserSizeChooserDialog() {
+        val sizes = resources.getStringArray(R.array.eraser_size_labels)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.eraser_size)
+            .setSingleChoiceItems(sizes, viewModel.uiState.value.eraserSizeIndex) { dialog, index ->
+                viewModel.selectEraserSize(index)
                 dialog.dismiss()
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -291,7 +429,14 @@ class MainActivity : AppCompatActivity() {
         val drawing = binding.flDrawingViewContainer
         if (state.isExporting || state.isPreparingShare || drawing.width == 0 || drawing.height == 0) return null
         binding.drawingView.render(state.strokes, state.activeStroke)
-        return drawing.drawToBitmap(Bitmap.Config.ARGB_8888)
+        val previousZoom = binding.drawingView.setZoomForExport(1f)
+        binding.ivBackground.scaleX = 1f
+        binding.ivBackground.scaleY = 1f
+        val bitmap = drawing.drawToBitmap(Bitmap.Config.ARGB_8888)
+        binding.drawingView.setZoomForExport(previousZoom)
+        binding.ivBackground.scaleX = previousZoom
+        binding.ivBackground.scaleY = previousZoom
+        return bitmap
     }
 
     private fun openShareSheet(uri: Uri) {
@@ -306,5 +451,9 @@ class MainActivity : AppCompatActivity() {
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(this, R.string.drawing_share_failed, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private companion object {
+        const val TOOLS_HIDDEN_KEY = "tools_hidden"
     }
 }

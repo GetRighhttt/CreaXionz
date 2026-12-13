@@ -4,8 +4,11 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.util.AttributeSet
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import androidx.core.graphics.withScale
 import com.example.drawingapp.presentation.CanvasCommand
@@ -24,15 +27,34 @@ class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
     }
+    private val clearMode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
     private var renderedStrokes = emptyList<RenderedStroke>()
     private var lastStrokes = emptyList<CanvasStroke>()
     private var renderedActive: RenderedStroke? = null
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
+    private var zoom = 1f
+    private var pinching = false
+    private val scaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScale(detector: ScaleGestureDetector): Boolean {
+            zoom = (zoom * detector.scaleFactor).coerceIn(1f, 6f)
+            onZoomChanged?.invoke(zoom)
+            invalidate()
+            return true
+        }
+    })
 
     internal var onBeginStroke: ((Float, Float) -> Unit)? = null
     internal var onMoveStroke: ((Float, Float) -> Unit)? = null
     internal var onEndStroke: ((Float, Float) -> Unit)? = null
     internal var onCancelStroke: (() -> Unit)? = null
+    internal var onZoomChanged: ((Float) -> Unit)? = null
+
+    internal fun setZoomForExport(value: Float): Float {
+        val previous = zoom
+        zoom = value
+        invalidate()
+        return previous
+    }
 
     internal fun render(strokes: List<CanvasStroke>, active: CanvasStroke?) {
         if (strokes !== lastStrokes) {
@@ -52,31 +74,50 @@ class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) 
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        val layer = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
         val density = resources.displayMetrics.density
         canvas.withScale(density, density) {
-            renderedStrokes.forEach { drawStroke(this, it) }
-            renderedActive?.let { drawStroke(this, it) }
+            val centerX = width / density / 2f
+            val centerY = height / density / 2f
+            withScale(zoom, zoom, centerX, centerY) {
+                renderedStrokes.forEach { drawStroke(this, it) }
+                renderedActive?.let { drawStroke(this, it) }
+            }
         }
+        canvas.restoreToCount(layer)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val density = resources.displayMetrics.density
+        scaleDetector.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
+            cancelTouch()
+            pinching = true
+        }
+        if (pinching) {
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                pinching = false
+            }
+            return true
+        }
+        fun canvasX(x: Float) = width / density / 2f + (x / density - width / density / 2f) / zoom
+        fun canvasY(y: Float) = height / density / 2f + (y / density - height / density / 2f) / zoom
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent.requestDisallowInterceptTouchEvent(true)
                 activePointerId = event.getPointerId(0)
-                onBeginStroke?.invoke(event.x / density, event.y / density)
+                onBeginStroke?.invoke(canvasX(event.x), canvasY(event.y))
             }
             MotionEvent.ACTION_MOVE -> {
                 val index = event.findPointerIndex(activePointerId)
                 if (index >= 0) {
-                    onMoveStroke?.invoke(event.getX(index) / density, event.getY(index) / density)
+                    onMoveStroke?.invoke(canvasX(event.getX(index)), canvasY(event.getY(index)))
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val index = event.actionIndex
                 if (event.getPointerId(index) == activePointerId) {
-                    onEndStroke?.invoke(event.getX(index) / density, event.getY(index) / density)
+                    onEndStroke?.invoke(canvasX(event.getX(index)), canvasY(event.getY(index)))
                     releasePointer()
                     performClick()
                 }
@@ -108,6 +149,7 @@ class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     }
 
     private fun drawStroke(canvas: Canvas, stroke: RenderedStroke) {
+        paint.xfermode = if (stroke.isEraser) clearMode else null
         paint.color = stroke.color
         paint.strokeWidth = stroke.width
         val dot = stroke.dot
@@ -118,11 +160,13 @@ class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         } else {
             canvas.drawPath(stroke.path, paint)
         }
+        paint.xfermode = null
     }
 
     private class RenderedStroke(stroke: CanvasStroke) {
         val id = stroke.id
         val color = stroke.color
+        val isEraser = color ushr 24 == 0
         val width = stroke.width
         val path = Path()
         var dot: CanvasCommand.Move? = null

@@ -1,3 +1,10 @@
+//
+//  DrawingEditorView.swift
+//  CreaXionz
+//
+//  Created by Stefan Bayne on 12/5/26.
+//
+
 import PhotosUI
 import SwiftUI
 
@@ -14,7 +21,9 @@ struct DrawingEditorView: View {
     @State private var showsClearConfirmation = false
     @State private var showsExporter = false
     @State private var showsGuide = false
+    @State private var pickedColor = Color.black
     @State private var animatingWordmark = false
+    @State private var hidesTools = false
     let viewModel: DrawingEditorViewModel
     @Binding var presentedWordmark: Bool
 
@@ -22,15 +31,51 @@ struct DrawingEditorView: View {
     private let canvasShape = RoundedRectangle(cornerRadius: 22)
 
     var body: some View {
-        VStack(spacing: 10) {
-            header
+        ZStack {
             drawingCanvas
-            toolDock
+            VStack(spacing: 0) {
+                if !hidesTools {
+                    header
+                        .padding(.horizontal, 8)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22))
+                        .transition(.editorHeader)
+                }
+
+                Spacer(minLength: 0)
+
+                if !hidesTools {
+                    toolDock
+                        .transition(.editorDock)
+                }
+            }
+
+            if hidesTools {
+                VStack {
+                    HStack {
+                        Spacer()
+                        Button {
+                            setToolsHidden(false)
+                        } label: {
+                            Label("Show tools", systemImage: "slider.horizontal.3")
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 14)
+                                .frame(minHeight: 44)
+                                .background(.regularMaterial, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Show drawing tools")
+                    }
+                    Spacer()
+                }
+                .padding(8)
+                .transition(.editorHeader)
+            }
         }
         .foregroundStyle(theme.ink)
         .padding(.horizontal, 12)
         .padding(.bottom, 6)
         .background(theme.surround.ignoresSafeArea())
+        .onAppear { pickedColor = viewModel.state.selectedColor.color }
         .overlayPreferenceValue(WordmarkBounds.self, alignment: .topLeading) { anchor in
             GeometryReader { proxy in
                 if let anchor {
@@ -73,6 +118,18 @@ struct DrawingEditorView: View {
             guard let item else { return }
             viewModel.loadBackground(item)
             selectedPhoto = nil
+        }
+        .onChange(of: pickedColor) { _, color in
+            let uiColor = UIColor(color)
+            var red: CGFloat = 0
+            var green: CGFloat = 0
+            var blue: CGFloat = 0
+            var alpha: CGFloat = 0
+            guard uiColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return }
+            let rgb = UInt32((red * 255).rounded()) << 16
+                | UInt32((green * 255).rounded()) << 8
+                | UInt32((blue * 255).rounded())
+            viewModel.selectColor(.custom(rgb))
         }
         .onChange(of: viewModel.state.export != nil) { _, hasExport in
             showsExporter = hasExport
@@ -120,6 +177,12 @@ struct DrawingEditorView: View {
         presentedWordmark = true
     }
 
+    private func setToolsHidden(_ hidden: Bool) {
+        withAnimation(reduceMotion ? nil : .editorChrome) {
+            hidesTools = hidden
+        }
+    }
+
     private var header: some View {
         let photoIcon = EditorToolIcon(
             symbol: "photo",
@@ -136,6 +199,14 @@ struct DrawingEditorView: View {
                 .anchorPreference(key: WordmarkBounds.self, value: .bounds) { $0 }
 
             Spacer(minLength: 0)
+
+            Button {
+                setToolsHidden(true)
+            } label: {
+                toolIcon("arrow.up.left.and.arrow.down.right")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Hide drawing tools")
 
             ShareLink(
                 item: viewModel.drawingToShare(canvasSize: canvasSize, scale: displayScale),
@@ -188,12 +259,39 @@ struct DrawingEditorView: View {
                         ForEach(BrushColor.palette) { color in
                             paletteButton(color)
                         }
+                        ForEach(viewModel.state.savedColors) { color in
+                            paletteButton(color)
+                                .contextMenu {
+                                    Button("Remove saved color", role: .destructive) {
+                                        viewModel.removeColor(color)
+                                    }
+                                }
+                        }
                     }
                     .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                 }
                 .scrollIndicators(.hidden)
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Colors")
+
+                ColorPicker(selection: $pickedColor, supportsOpacity: false) {
+                    Image(systemName: "circle.hexagongrid.fill")
+                        .font(.system(size: 22))
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Color wheel")
+
+                if !BrushColor.palette.contains(viewModel.state.selectedColor)
+                    && !viewModel.state.savedColors.contains(viewModel.state.selectedColor) {
+                    Button {
+                        viewModel.saveColor(viewModel.state.selectedColor)
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.system(size: 22))
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Save selected color")
+                }
 
                 if viewModel.state.canvas.background != nil {
                     Button(action: viewModel.removeBackground) {
@@ -210,6 +308,15 @@ struct DrawingEditorView: View {
             }
 
             HStack(spacing: 6) {
+                Toggle("Blend", isOn: Binding(
+                    get: { viewModel.state.blendsColors },
+                    set: viewModel.setColorBlending
+                ))
+                .toggleStyle(.button)
+                .font(.caption.weight(.semibold))
+                .accessibilityLabel("Blend colors")
+                .frame(width: 56)
+                .frame(minHeight: 44)
                 Menu {
                     ForEach(BrushSize.allCases) { size in
                         Button {
@@ -262,6 +369,39 @@ struct DrawingEditorView: View {
                     showsClearConfirmation = true
                 }
             }
+
+            HStack(spacing: 8) {
+                Picker("Drawing tool", selection: Binding(
+                    get: { viewModel.state.isErasing },
+                    set: viewModel.setErasing
+                )) {
+                    Label("Brush", systemImage: "paintbrush.pointed").tag(false)
+                    Label("Eraser", systemImage: "eraser").tag(true)
+                }
+                .pickerStyle(.segmented)
+
+                if viewModel.state.isErasing {
+                    Menu {
+                        ForEach(EraserSize.allCases) { size in
+                            Button {
+                                viewModel.selectEraserSize(size)
+                            } label: {
+                                if size == viewModel.state.eraserSize {
+                                    Label(size.title, systemImage: "checkmark")
+                                } else {
+                                    Text(size.title)
+                                }
+                            }
+                        }
+                    } label: {
+                        Label("Size", systemImage: "eraser")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(minWidth: 74, minHeight: 44)
+                    }
+                    .accessibilityLabel("Eraser size")
+                    .accessibilityValue(Text(viewModel.state.eraserSize.title))
+                }
+            }
         }
         .padding(8)
         .background(theme.dock, in: RoundedRectangle(cornerRadius: 22))
@@ -277,6 +417,7 @@ struct DrawingEditorView: View {
 
         return Button {
             viewModel.selectColor(color)
+            pickedColor = color.color
         } label: {
             Circle()
                 .fill(color.color)
