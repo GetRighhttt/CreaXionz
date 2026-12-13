@@ -1,3 +1,10 @@
+//
+//  DrawingEditorViewModel.swift
+//  CreaXionz
+//
+//  Created by Stefan Bayne on 12/5/26.
+//
+
 import DrawingShared
 import ImageIO
 import PhotosUI
@@ -11,13 +18,9 @@ final class DrawingEditorViewModel {
 
     @ObservationIgnored private let engine = DrawingEngine()
     @ObservationIgnored private var renderedCommandCount = 0
+    @ObservationIgnored private let taskScope = ViewModelTaskScope()
     @ObservationIgnored private var photoTask: Task<Void, Never>?
     @ObservationIgnored private var exportTask: Task<Void, Never>?
-
-    deinit {
-        photoTask?.cancel()
-        exportTask?.cancel()
-    }
 
     func selectColor(_ color: BrushColor) {
         state.selectedColor = color
@@ -89,8 +92,9 @@ final class DrawingEditorViewModel {
         photoTask?.cancel()
         state.isLoadingPhoto = true
 
-        photoTask = Task { [weak self] in
-            do {
+        photoTask = Task.scoped(
+            to: taskScope,
+            operation: {
                 guard let data = try await item.loadTransferable(type: Data.self) else {
                     throw CocoaError(.fileReadCorruptFile)
                 }
@@ -98,14 +102,17 @@ final class DrawingEditorViewModel {
                 guard let image = await Self.decodePhoto(data) else {
                     throw CocoaError(.fileReadCorruptFile)
                 }
-                try Task.checkCancellation()
+                return image
+            },
+            onSuccess: { [weak self] image in
                 self?.state.canvas.background = image
-            } catch {
-                guard !Task.isCancelled else { return }
+                self?.state.isLoadingPhoto = false
+            },
+            onFailure: { [weak self] _ in
                 self?.state.notice = .backgroundFailed
+                self?.state.isLoadingPhoto = false
             }
-            self?.state.isLoadingPhoto = false
-        }
+        )
     }
 
     func removeBackground() {
@@ -130,19 +137,27 @@ final class DrawingEditorViewModel {
         }
         let canvas = state.canvas
         state.isPreparingExport = true
-        exportTask = Task { [weak self] in
-            let data = await CanvasRenderer.png(canvas, size: canvasSize, scale: scale)
-            guard !Task.isCancelled, let self else { return }
-            state.isPreparingExport = false
-            guard let data else {
-                state.notice = .exportFailed
-                return
+        exportTask = Task.scoped(
+            to: taskScope,
+            operation: {
+                guard let data = await CanvasRenderer.png(canvas, size: canvasSize, scale: scale) else {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                return data
+            },
+            onSuccess: { [weak self] data in
+                guard let self else { return }
+                self.state.isPreparingExport = false
+                self.state.export = DrawingExport(
+                    document: DrawingPNG(data: data),
+                    filename: "CreaXionz-\(Int(Date().timeIntervalSince1970 * 1_000))"
+                )
+            },
+            onFailure: { [weak self] _ in
+                self?.state.isPreparingExport = false
+                self?.state.notice = .exportFailed
             }
-            state.export = DrawingExport(
-                document: DrawingPNG(data: data),
-                filename: "CreaXionz-\(Int(Date().timeIntervalSince1970 * 1_000))"
-            )
-        }
+        )
     }
 
     func finishExport(_ result: Result<URL, Error>) {

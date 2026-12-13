@@ -27,6 +27,8 @@ I started this project in a Udemy course as an Android app built around a custom
 
 ## Architecture and technology
 
+ViewModel-owned asynchronous actions use the GetRight `Task.scoped` pattern. A `ViewModelTaskScope` tracks tasks and cancels outstanding work during explicit cleanup or when released. Result callbacks run on the main actor, keep weak ViewModel captures visible, and skip cancellation. SwiftUI tasks continue to own work driven by the view lifecycle.
+
 The Kotlin Multiplatform `:shared` module owns stroke smoothing, the active stroke, and undo and redo history. Each platform's ViewModel maps shared drawing state to a native render model and handles background photos and PNG export. The views handle touch input, rendering, and launch motion. A drawing session stays in memory until the user saves or shares it.
 
 | Area | Implementation |
