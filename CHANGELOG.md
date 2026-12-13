@@ -4,6 +4,7 @@
 
 - Add fine and large brush sizes, custom saved colors, color blending, and pinch zoom on iOS and Android.
 - Add an eraser with five independent sizes and undo and redo support.
+- Add a canvas Fill tool that reveals the selected background color from the tap point and asks whether to replace or keep a background photo.
 - Add a hide and show control for the editor chrome while keeping the canvas geometry stable.
 - Record the December 13 implementation window in [the work log](docs/work-log.md).
 

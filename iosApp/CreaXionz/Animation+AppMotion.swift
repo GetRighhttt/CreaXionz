@@ -20,6 +20,10 @@ extension AnyTransition {
     static let editorDock = move(edge: .bottom).combined(with: .opacity)
 }
 
+enum BackgroundFillMotion {
+    static let duration: CFTimeInterval = 0.42
+}
+
 enum WordmarkEntranceTiming {
     static let centeredHold = Duration.milliseconds(480)
     static let glideSeconds = 0.42

@@ -30,18 +30,18 @@ final class DrawingEditorViewModel {
 
     func selectColor(_ color: BrushColor) {
         state.selectedColor = color
-        state.isErasing = false
+        if state.tool == .eraser { state.tool = .brush }
     }
 
     func saveColor(_ color: BrushColor) {
         guard !BrushColor.palette.contains(color), !state.savedColors.contains(color) else {
             state.selectedColor = color
-            state.isErasing = false
+            if state.tool == .eraser { state.tool = .brush }
             return
         }
         state.savedColors.append(color)
         state.selectedColor = color
-        state.isErasing = false
+        if state.tool == .eraser { state.tool = .brush }
         persistColors()
     }
 
@@ -61,27 +61,36 @@ final class DrawingEditorViewModel {
 
     func selectBrushSize(_ size: BrushSize) {
         state.brushSize = size
-        state.isErasing = false
+        state.tool = .brush
     }
 
-    func setErasing(_ enabled: Bool) {
-        state.isErasing = enabled
+    func selectTool(_ tool: DrawingTool) {
+        state.tool = tool
     }
 
     func selectEraserSize(_ size: EraserSize) {
         state.eraserSize = size
-        state.isErasing = true
+        state.tool = .eraser
     }
 
     func beginStroke(at point: CGPoint) {
+        if state.tool == .fill {
+            let fill = BackgroundFill(point: point, color: state.selectedColor.id)
+            if state.canvas.background == nil {
+                applyBackgroundFill(fill, replacingPhoto: false)
+            } else {
+                state.pendingBackgroundFill = fill
+            }
+            return
+        }
         renderedCommandCount = 0
         engine.beginStroke(
             x: Float(point.x),
             y: Float(point.y),
-            colorArgb: state.isErasing ? 0 : state.blendsColors
+            colorArgb: state.tool == .eraser ? 0 : state.blendsColors
                 ? Int32(bitPattern: 0x80000000 | state.selectedColor.id)
                 : state.selectedColor.argb,
-            width: Float(state.isErasing ? state.eraserSize.rawValue : state.brushSize.rawValue)
+            width: Float(state.tool == .eraser ? state.eraserSize.rawValue : state.brushSize.rawValue)
         )
         updateActiveStroke()
     }
@@ -104,6 +113,23 @@ final class DrawingEditorViewModel {
     func cancelStroke() {
         engine.cancelStroke()
         state.canvas.activeStroke = nil
+    }
+
+    func completeBackgroundFill(replacingPhoto: Bool) {
+        guard let fill = state.pendingBackgroundFill else { return }
+        state.pendingBackgroundFill = nil
+        applyBackgroundFill(fill, replacingPhoto: replacingPhoto)
+    }
+
+    func cancelBackgroundFill() {
+        state.pendingBackgroundFill = nil
+    }
+
+    private func applyBackgroundFill(_ fill: BackgroundFill, replacingPhoto: Bool) {
+        if replacingPhoto { state.canvas.background = nil }
+        state.canvas.backgroundColor = fill.color
+        state.canvas.fillOrigin = fill.point
+        state.canvas.fillRevision += 1
     }
 
     func undo() {

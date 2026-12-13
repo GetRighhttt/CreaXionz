@@ -10,6 +10,7 @@ import UIKit
 
 struct DrawingSurface: UIViewRepresentable {
     let canvas: DrawingCanvasState
+    let tool: DrawingTool
     let onBegin: (CGPoint) -> Void
     let onMove: ([CGPoint]) -> Void
     let onEnd: (CGPoint) -> Void
@@ -20,7 +21,10 @@ struct DrawingSurface: UIViewRepresentable {
     }
 
     func updateUIView(_ view: DrawingTouchView, context: Context) {
-        view.canvas = canvas
+        view.updateCanvas(canvas)
+        view.accessibilityHint = tool == .fill
+            ? String(localized: "Double-tap to activate the canvas, then tap to fill the background.")
+            : String(localized: "Double-tap to activate the canvas, then tap or drag to draw.")
         view.onBegin = onBegin
         view.onMove = onMove
         view.onEnd = onEnd
@@ -29,9 +33,10 @@ struct DrawingSurface: UIViewRepresentable {
 }
 
 final class DrawingTouchView: UIView {
-    var canvas = DrawingCanvasState() {
-        didSet { setNeedsDisplay() }
-    }
+    private var canvas = DrawingCanvasState()
+    private var previousCanvas: DrawingCanvasState?
+    private var fillStartedAt: CFTimeInterval = 0
+    private var fillDisplayLink: CADisplayLink?
 
     var onBegin: ((CGPoint) -> Void)?
     var onMove: (([CGPoint]) -> Void)?
@@ -41,6 +46,31 @@ final class DrawingTouchView: UIView {
     private var activeTouch: UITouch?
     private var zoom: CGFloat = 1
     private var pinchStartZoom: CGFloat = 1
+
+    func updateCanvas(_ updated: DrawingCanvasState) {
+        if updated.fillRevision != canvas.fillRevision {
+            fillDisplayLink?.invalidate()
+            fillDisplayLink = nil
+            previousCanvas = UIAccessibility.isReduceMotionEnabled ? nil : canvas
+            if previousCanvas != nil {
+                fillStartedAt = CACurrentMediaTime()
+                let link = CADisplayLink(target: self, selector: #selector(advanceFill))
+                link.add(to: .main, forMode: .common)
+                fillDisplayLink = link
+            }
+        }
+        canvas = updated
+        setNeedsDisplay()
+    }
+
+    @objc private func advanceFill() {
+        if CACurrentMediaTime() - fillStartedAt >= BackgroundFillMotion.duration {
+            fillDisplayLink?.invalidate()
+            fillDisplayLink = nil
+            previousCanvas = nil
+        }
+        setNeedsDisplay()
+    }
 
     init() {
         super.init(frame: .zero)
@@ -64,7 +94,20 @@ final class DrawingTouchView: UIView {
         context.translateBy(x: bounds.midX, y: bounds.midY)
         context.scaleBy(x: zoom, y: zoom)
         context.translateBy(x: -bounds.midX, y: -bounds.midY)
-        CanvasRenderer.draw(canvas, in: context, bounds: bounds)
+        if let previousCanvas {
+            CanvasRenderer.draw(previousCanvas, in: context, bounds: bounds)
+            context.saveGState()
+            let progress = min(1, CGFloat((CACurrentMediaTime() - fillStartedAt) / BackgroundFillMotion.duration))
+            let radius = hypot(bounds.width, bounds.height) * progress
+            let origin = canvas.fillOrigin
+            context.addEllipse(in: CGRect(x: origin.x - radius, y: origin.y - radius,
+                                         width: radius * 2, height: radius * 2))
+            context.clip()
+            CanvasRenderer.draw(canvas, in: context, bounds: bounds)
+            context.restoreGState()
+        } else {
+            CanvasRenderer.draw(canvas, in: context, bounds: bounds)
+        }
     }
 
     @objc private func handlePinch(_ recognizer: UIPinchGestureRecognizer) {
@@ -104,11 +147,13 @@ final class DrawingTouchView: UIView {
         activeTouch = nil
         onCancel?()
     }
+
+    deinit { fillDisplayLink?.invalidate() }
 }
 
 enum CanvasRenderer {
     static func draw(_ canvas: DrawingCanvasState, in context: CGContext, bounds: CGRect) {
-        context.setFillColor(EditorTheme.paper.cgColor)
+        context.setFillColor(UIColor(rgb: canvas.backgroundColor).cgColor)
         context.fill(bounds)
 
         drawBackground(canvas.background, in: bounds)

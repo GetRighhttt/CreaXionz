@@ -38,7 +38,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.drawingapp.databinding.ActivityMainBinding
+import com.example.drawingapp.presentation.BackgroundFillRequest
 import com.example.drawingapp.presentation.DrawingUiState
+import com.example.drawingapp.presentation.DrawingTool
 import com.example.drawingapp.presentation.DrawingViewModel
 import com.example.drawingapp.view.EditorGuideDialog
 import com.example.drawingapp.view.WordmarkEntrance
@@ -62,6 +64,8 @@ class MainActivity : AppCompatActivity() {
     private var renderedColor: Int? = null
     private var renderedSavedColors: List<Int> = emptyList()
     private var renderedBackground: Bitmap? = null
+    private var renderedFillRevision = 0L
+    private var presentedFill: BackgroundFillRequest? = null
     private var renderedBrushSize: Int? = null
     private var toolsHidden = false
     private var wordmarkEntrance: WordmarkEntrance? = null
@@ -168,6 +172,7 @@ class MainActivity : AppCompatActivity() {
         drawingView.onZoomChanged = { zoom ->
             ivBackground.scaleX = zoom
             ivBackground.scaleY = zoom
+            backgroundFill.setZoom(zoom)
         }
         ibGallery.setOnClickListener {
             chooseBackground.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -180,6 +185,7 @@ class MainActivity : AppCompatActivity() {
         ibColorWheel.setOnClickListener { showColorPicker() }
         blendColors.setOnCheckedChangeListener { _, checked -> viewModel.setBlendColors(checked) }
         eraserMode.setOnCheckedChangeListener { _, checked -> viewModel.setErasing(checked) }
+        fillMode.setOnCheckedChangeListener { _, checked -> viewModel.setFilling(checked) }
         eraserSize.setOnClickListener { showEraserSizeChooserDialog() }
         ibGuide.setOnClickListener { EditorGuideDialog(this@MainActivity, animationsEnabled()).show() }
         ibClear.setOnClickListener { confirmClearCanvas() }
@@ -190,6 +196,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun render(state: DrawingUiState) = with(binding) {
         drawingView.render(state.strokes, state.activeStroke)
+        val replacedPhoto = renderedBackground.takeIf {
+            state.fillRevision != renderedFillRevision && state.background == null
+        }
+        backgroundFill.render(
+            state.backgroundColor, state.fillRevision, state.fillX, state.fillY,
+            replacedPhoto, animationsEnabled()
+        )
+        renderedFillRevision = state.fillRevision
         if (renderedSavedColors != state.savedColors) {
             setupColorPalette()
             renderedSavedColors = state.savedColors
@@ -205,9 +219,16 @@ class MainActivity : AppCompatActivity() {
         }
         removeBackground.isVisible = state.background != null
         if (blendColors.isChecked != state.blendColors) blendColors.isChecked = state.blendColors
-        if (eraserMode.isChecked != state.isErasing) eraserMode.isChecked = state.isErasing
-        eraserSize.isVisible = state.isErasing
+        val isErasing = state.tool == DrawingTool.ERASER
+        val isFilling = state.tool == DrawingTool.FILL
+        if (eraserMode.isChecked != isErasing) eraserMode.isChecked = isErasing
+        if (fillMode.isChecked != isFilling) fillMode.isChecked = isFilling
+        eraserSize.isVisible = isErasing
         ViewCompat.setStateDescription(eraserSize, resources.getStringArray(R.array.eraser_size_labels)[state.eraserSizeIndex])
+        if (state.pendingBackgroundFill != presentedFill) {
+            presentedFill = state.pendingBackgroundFill
+            if (state.pendingBackgroundFill != null) showFillPhotoChoice()
+        }
         if (renderedBrushSize != state.brushSizeIndex) {
             val size = resources.getStringArray(R.array.brush_size_labels)[state.brushSizeIndex]
             ViewCompat.setStateDescription(ibBrushDialog, size)
@@ -410,6 +431,21 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun showFillPhotoChoice() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.fill_background_title)
+            .setMessage(R.string.fill_background_photo_choice)
+            .setPositiveButton(R.string.replace_photo) { _, _ ->
+                viewModel.completeBackgroundFill(replacingPhoto = true)
+            }
+            .setNeutralButton(R.string.keep_photo) { _, _ ->
+                viewModel.completeBackgroundFill(replacingPhoto = false)
+            }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> viewModel.cancelBackgroundFill() }
+            .setOnCancelListener { viewModel.cancelBackgroundFill() }
+            .show()
+    }
+
     private fun confirmClearCanvas() {
         if (!viewModel.uiState.value.hasDrawing) return
         AlertDialog.Builder(this)
@@ -429,6 +465,7 @@ class MainActivity : AppCompatActivity() {
         val drawing = binding.flDrawingViewContainer
         if (state.isExporting || state.isPreparingShare || drawing.width == 0 || drawing.height == 0) return null
         binding.drawingView.render(state.strokes, state.activeStroke)
+        binding.backgroundFill.finishFill()
         val previousZoom = binding.drawingView.setZoomForExport(1f)
         binding.ivBackground.scaleX = 1f
         binding.ivBackground.scaleY = 1f

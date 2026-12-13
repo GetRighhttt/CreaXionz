@@ -43,13 +43,14 @@ internal class DrawingViewModel(application: Application) : AndroidViewModel(app
     val drawingShares = shareFiles.receiveAsFlow()
 
     fun selectColor(color: Int) {
-        state.update { it.copy(brushColor = color, isErasing = false) }
+        state.update { it.copy(brushColor = color, tool = if (it.tool == DrawingTool.ERASER) DrawingTool.BRUSH else it.tool) }
     }
 
     fun saveColor(color: Int) {
         state.update { current ->
-            if (color in current.savedColors) current.copy(brushColor = color, isErasing = false)
-            else current.copy(brushColor = color, savedColors = current.savedColors + color, isErasing = false)
+            val tool = if (current.tool == DrawingTool.ERASER) DrawingTool.BRUSH else current.tool
+            if (color in current.savedColors) current.copy(brushColor = color, tool = tool)
+            else current.copy(brushColor = color, savedColors = current.savedColors + color, tool = tool)
         }
         persistColors()
     }
@@ -73,15 +74,31 @@ internal class DrawingViewModel(application: Application) : AndroidViewModel(app
     }
 
     fun selectBrushSize(index: Int) {
-        state.update { it.copy(brushSizeIndex = index, isErasing = false) }
+        state.update { it.copy(brushSizeIndex = index, tool = DrawingTool.BRUSH) }
     }
 
     fun setErasing(enabled: Boolean) {
-        state.update { it.copy(isErasing = enabled) }
+        state.update {
+            when {
+                enabled -> it.copy(tool = DrawingTool.ERASER)
+                it.tool == DrawingTool.ERASER -> it.copy(tool = DrawingTool.BRUSH)
+                else -> it
+            }
+        }
+    }
+
+    fun setFilling(enabled: Boolean) {
+        state.update {
+            when {
+                enabled -> it.copy(tool = DrawingTool.FILL)
+                it.tool == DrawingTool.FILL -> it.copy(tool = DrawingTool.BRUSH)
+                else -> it
+            }
+        }
     }
 
     fun selectEraserSize(index: Int) {
-        state.update { it.copy(eraserSizeIndex = index, isErasing = true) }
+        state.update { it.copy(eraserSizeIndex = index, tool = DrawingTool.ERASER) }
     }
 
     fun selectBackground(uri: Uri) {
@@ -102,9 +119,15 @@ internal class DrawingViewModel(application: Application) : AndroidViewModel(app
 
     fun beginStroke(x: Float, y: Float) {
         val current = state.value
-        val color = if (current.isErasing) 0 else if (current.blendColors) current.brushColor and 0x00FFFFFF or 0x80000000.toInt()
+        if (current.tool == DrawingTool.FILL) {
+            val fill = BackgroundFillRequest(x, y, current.brushColor)
+            if (current.background == null) applyBackgroundFill(fill, replacingPhoto = false)
+            else state.update { it.copy(pendingBackgroundFill = fill) }
+            return
+        }
+        val color = if (current.tool == DrawingTool.ERASER) 0 else if (current.blendColors) current.brushColor and 0x00FFFFFF or 0x80000000.toInt()
             else current.brushColor
-        val width = if (current.isErasing) eraserSizes[current.eraserSizeIndex]
+        val width = if (current.tool == DrawingTool.ERASER) eraserSizes[current.eraserSizeIndex]
             else widthForBrush(current.brushSizeIndex)
         engine.beginStroke(x, y, color, width)
         publishCanvas()
@@ -124,6 +147,28 @@ internal class DrawingViewModel(application: Application) : AndroidViewModel(app
     fun cancelStroke() {
         engine.cancelStroke()
         publishCanvas()
+    }
+
+    fun completeBackgroundFill(replacingPhoto: Boolean) {
+        val fill = state.value.pendingBackgroundFill ?: return
+        applyBackgroundFill(fill, replacingPhoto)
+    }
+
+    fun cancelBackgroundFill() {
+        state.update { it.copy(pendingBackgroundFill = null) }
+    }
+
+    private fun applyBackgroundFill(fill: BackgroundFillRequest, replacingPhoto: Boolean) {
+        state.update {
+            it.copy(
+                background = if (replacingPhoto) null else it.background,
+                backgroundColor = fill.color,
+                fillRevision = it.fillRevision + 1,
+                fillX = fill.x,
+                fillY = fill.y,
+                pendingBackgroundFill = null
+            )
+        }
     }
 
     fun undo() {

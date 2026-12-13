@@ -12,4 +12,12 @@ Work recorded in this session:
 - Added hide and show controls for the editor layout, leaving canvas dimensions stable while controls move.
 - Built both platforms, ran the shared Android drawing engine tests, and installed and launched the iOS build on a physical iPhone. The updated visible iOS layout was captured on the device; the hide and show action itself was not physically exercised.
 
-The implementation remains in the working tree. Git history will date the changes when they are committed, but commit timestamps cannot establish time spent.
+The editor additions were committed as `3600166`. Git timestamps record commits but cannot establish time spent.
+
+## December 13, 2026 — background Fill continuation
+
+**Observed window:** approximately 15:49–15:57 Central, about 8 minutes elapsed. This includes conversation and local build waits and is not a measured active-hours total.
+
+- Added a color Fill tool with a reveal from the tap point on iOS and Android.
+- Added a choice to replace a background photo or keep it above the new color.
+- Verified local platform builds and shared Android drawing tests. Release packaging and App Store upload remain paused at Stefan’s request.

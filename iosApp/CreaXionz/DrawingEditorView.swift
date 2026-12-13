@@ -146,6 +146,20 @@ struct DrawingEditorView: View {
         } message: {
             Text("Remove every stroke from this drawing?")
         }
+        .confirmationDialog(
+            "Fill the background",
+            isPresented: Binding(
+                get: { viewModel.state.pendingBackgroundFill != nil },
+                set: { if !$0 { viewModel.cancelBackgroundFill() } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("Replace photo") { viewModel.completeBackgroundFill(replacingPhoto: true) }
+            Button("Keep photo") { viewModel.completeBackgroundFill(replacingPhoto: false) }
+            Button("Cancel", role: .cancel, action: viewModel.cancelBackgroundFill)
+        } message: {
+            Text("Choose whether the new color replaces the photo or stays behind it.")
+        }
         .fileExporter(
             isPresented: $showsExporter,
             document: viewModel.state.export?.document,
@@ -240,6 +254,7 @@ struct DrawingEditorView: View {
     private var drawingCanvas: some View {
         DrawingSurface(
             canvas: viewModel.state.canvas,
+            tool: viewModel.state.tool,
             onBegin: viewModel.beginStroke,
             onMove: viewModel.moveStroke,
             onEnd: viewModel.endStroke,
@@ -372,15 +387,16 @@ struct DrawingEditorView: View {
 
             HStack(spacing: 8) {
                 Picker("Drawing tool", selection: Binding(
-                    get: { viewModel.state.isErasing },
-                    set: viewModel.setErasing
+                    get: { viewModel.state.tool },
+                    set: viewModel.selectTool
                 )) {
-                    Label("Brush", systemImage: "paintbrush.pointed").tag(false)
-                    Label("Eraser", systemImage: "eraser").tag(true)
+                    Label("Brush", systemImage: "paintbrush.pointed").tag(DrawingTool.brush)
+                    Label("Eraser", systemImage: "eraser").tag(DrawingTool.eraser)
+                    Label("Fill", systemImage: "paintpalette").tag(DrawingTool.fill)
                 }
                 .pickerStyle(.segmented)
 
-                if viewModel.state.isErasing {
+                if viewModel.state.tool == .eraser {
                     Menu {
                         ForEach(EraserSize.allCases) { size in
                             Button {

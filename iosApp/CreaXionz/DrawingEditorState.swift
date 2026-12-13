@@ -14,8 +14,9 @@ struct DrawingEditorState {
     var savedColors: [BrushColor] = []
     var blendsColors = false
     var brushSize = BrushSize.medium
-    var isErasing = false
+    var tool = DrawingTool.brush
     var eraserSize = EraserSize.medium
+    var pendingBackgroundFill: BackgroundFill?
     var canUndo = false
     var canRedo = false
     var isLoadingPhoto = false
@@ -26,8 +27,22 @@ struct DrawingEditorState {
 
 struct DrawingCanvasState: Sendable {
     var background: UIImage?
+    var backgroundColor: UInt32 = 0xFFFEF7
+    var fillOrigin: CGPoint = .zero
+    var fillRevision = 0
     var strokes: [CanvasStroke] = []
     var activeStroke: CanvasStroke?
+}
+
+/// The active canvas action; fill changes the background without creating a stroke.
+enum DrawingTool: Hashable {
+    case brush, eraser, fill
+}
+
+/// Captures the color at tap time while the photo choice is pending.
+struct BackgroundFill {
+    let point: CGPoint
+    let color: UInt32
 }
 
 /// Shares completed paths with background PNG rendering; paths are never mutated after publication.

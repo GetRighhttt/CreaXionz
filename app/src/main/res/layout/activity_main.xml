@@ -113,6 +113,12 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <com.example.drawingapp.view.BackgroundFillView
+            android:id="@+id/background_fill"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+
         <ImageView
             android:id="@+id/iv_background"
             android:layout_width="match_parent"
@@ -276,6 +282,14 @@
                 android:layout_height="48dp"
                 android:minWidth="48dp"
                 android:text="@string/eraser" />
+
+            <androidx.appcompat.widget.AppCompatCheckBox
+                android:id="@+id/fill_mode"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:contentDescription="@string/fill_background_title"
+                android:minWidth="48dp"
+                android:text="@string/fill_background" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/eraser_size"

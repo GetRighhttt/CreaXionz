@@ -15,9 +15,14 @@ internal data class DrawingUiState(
     val savedColors: List<Int> = emptyList(),
     val blendColors: Boolean = false,
     val brushSizeIndex: Int = 4,
-    val isErasing: Boolean = false,
+    val tool: DrawingTool = DrawingTool.BRUSH,
     val eraserSizeIndex: Int = 2,
     val background: Bitmap? = null,
+    val backgroundColor: Int = 0xFFFFFEF7.toInt(),
+    val fillRevision: Long = 0,
+    val fillX: Float = 0f,
+    val fillY: Float = 0f,
+    val pendingBackgroundFill: BackgroundFillRequest? = null,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
     val isLoadingPhoto: Boolean = false,
@@ -27,3 +32,7 @@ internal data class DrawingUiState(
 ) {
     val hasDrawing: Boolean get() = strokes.isNotEmpty() || activeStroke != null
 }
+
+internal enum class DrawingTool { BRUSH, ERASER, FILL }
+
+internal data class BackgroundFillRequest(val x: Float, val y: Float, val color: Int)
