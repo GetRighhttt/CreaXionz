@@ -28,9 +28,11 @@
     <string name="guide_header_title">Top row</string>
     <string name="guide_header_body">Share opens the share sheet. Download saves a PNG. Photos puts a picture behind your drawing.</string>
     <string name="guide_dock_title">Drawing tools</string>
-    <string name="guide_dock_body">Choose a color and brush size. The color wheel lets you pick and save a custom color. Long-press a saved color to remove it. Turn on Blend for translucent strokes. Switch to Eraser and choose its size to remove marks. Switch to Fill, choose a color, then tap the canvas to color the background. With a photo, choose whether the color replaces it or stays behind it. Use Hide drawing tools for more canvas space, then Show tools to bring them back.</string>
+    <string name="guide_dock_body">Choose a color and brush size. The color wheel lets you pick and save a custom color. Long-press a saved color to remove it. Turn on Blend for translucent strokes. Switch to Eraser and choose its size to remove marks. Switch to Fill, choose a color, then tap the canvas to color the background. Remove fill restores the paper color without clearing strokes or a photo. With a photo, choose whether the color replaces it or stays behind it. Use Hide drawing tools for more canvas space, then Show tools to bring them back.</string>
     <string name="eraser">Eraser</string>
     <string name="fill_background">Fill</string>
+    <string name="remove_fill">Remove fill</string>
+    <string name="remove_background_fill">Remove background fill</string>
     <string name="fill_background_title">Fill the background</string>
     <string name="fill_background_photo_choice">Choose whether the new color replaces the photo or stays behind it.</string>
     <string name="replace_photo">Replace photo</string>

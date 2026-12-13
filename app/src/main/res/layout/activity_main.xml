@@ -292,6 +292,15 @@
                 android:text="@string/fill_background" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/remove_fill"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:contentDescription="@string/remove_background_fill"
+                android:text="@string/remove_fill"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/eraser_size"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"

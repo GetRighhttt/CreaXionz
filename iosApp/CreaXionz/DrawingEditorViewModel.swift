@@ -125,6 +125,12 @@ final class DrawingEditorViewModel {
         state.pendingBackgroundFill = nil
     }
 
+    func removeBackgroundFill() {
+        guard state.canvas.backgroundColor != DrawingCanvasState.paperColor else { return }
+        state.canvas.backgroundColor = DrawingCanvasState.paperColor
+        state.canvas.fillRevision += 1
+    }
+
     private func applyBackgroundFill(_ fill: BackgroundFill, replacingPhoto: Bool) {
         if replacingPhoto { state.canvas.background = nil }
         state.canvas.backgroundColor = fill.color

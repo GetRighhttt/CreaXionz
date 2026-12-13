@@ -50,7 +50,7 @@ struct EditorGuide: View {
                             )
                             guideSection(
                                 "Drawing tools",
-                                "Choose a color and brush size. The color wheel lets you pick a custom color; tap plus to save it, or long-press a saved color to remove it. Turn on Blend for translucent strokes. Switch to Eraser and choose its size to remove marks. Switch to Fill, choose a color, then tap the canvas to color the background. With a photo, choose whether the color replaces it or stays behind it. Use Hide drawing tools for more canvas space, then Show tools to bring them back."
+                                "Choose a color and brush size. The color wheel lets you pick a custom color; tap plus to save it, or long-press a saved color to remove it. Turn on Blend for translucent strokes. Switch to Eraser and choose its size to remove marks. Switch to Fill, choose a color, then tap the canvas to color the background. Remove fill restores the paper color without clearing strokes or a photo. With a photo, choose whether the color replaces it or stays behind it. Use Hide drawing tools for more canvas space, then Show tools to bring them back."
                             )
                         }
                     }

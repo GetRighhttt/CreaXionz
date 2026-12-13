@@ -158,6 +158,16 @@ internal class DrawingViewModel(application: Application) : AndroidViewModel(app
         state.update { it.copy(pendingBackgroundFill = null) }
     }
 
+    fun removeBackgroundFill() {
+        state.update {
+            if (it.backgroundColor == DrawingUiState.PAPER_COLOR) it
+            else it.copy(
+                backgroundColor = DrawingUiState.PAPER_COLOR,
+                fillRevision = it.fillRevision + 1
+            )
+        }
+    }
+
     private fun applyBackgroundFill(fill: BackgroundFillRequest, replacingPhoto: Boolean) {
         state.update {
             it.copy(

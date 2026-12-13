@@ -18,7 +18,7 @@ internal data class DrawingUiState(
     val tool: DrawingTool = DrawingTool.BRUSH,
     val eraserSizeIndex: Int = 2,
     val background: Bitmap? = null,
-    val backgroundColor: Int = 0xFFFFFEF7.toInt(),
+    val backgroundColor: Int = PAPER_COLOR,
     val fillRevision: Long = 0,
     val fillX: Float = 0f,
     val fillY: Float = 0f,
@@ -31,6 +31,10 @@ internal data class DrawingUiState(
     val isWritingPng: Boolean = false
 ) {
     val hasDrawing: Boolean get() = strokes.isNotEmpty() || activeStroke != null
+
+    companion object {
+        val PAPER_COLOR: Int = 0xFFFFFEF7.toInt()
+    }
 }
 
 internal enum class DrawingTool { BRUSH, ERASER, FILL }

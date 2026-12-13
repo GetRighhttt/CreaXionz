@@ -396,6 +396,14 @@ struct DrawingEditorView: View {
                 }
                 .pickerStyle(.segmented)
 
+                if viewModel.state.tool == .fill
+                    && viewModel.state.canvas.backgroundColor != DrawingCanvasState.paperColor {
+                    Button("Remove fill", action: viewModel.removeBackgroundFill)
+                        .font(.caption.weight(.semibold))
+                        .frame(minHeight: 44)
+                        .accessibilityLabel("Remove background fill")
+                }
+
                 if viewModel.state.tool == .eraser {
                     Menu {
                         ForEach(EraserSize.allCases) { size in

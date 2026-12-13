@@ -26,8 +26,10 @@ struct DrawingEditorState {
 }
 
 struct DrawingCanvasState: Sendable {
+    static let paperColor: UInt32 = 0xFFFEF7
+
     var background: UIImage?
-    var backgroundColor: UInt32 = 0xFFFEF7
+    var backgroundColor: UInt32 = paperColor
     var fillOrigin: CGPoint = .zero
     var fillRevision = 0
     var strokes: [CanvasStroke] = []

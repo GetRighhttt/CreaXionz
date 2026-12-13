@@ -186,6 +186,7 @@ class MainActivity : AppCompatActivity() {
         blendColors.setOnCheckedChangeListener { _, checked -> viewModel.setBlendColors(checked) }
         eraserMode.setOnCheckedChangeListener { _, checked -> viewModel.setErasing(checked) }
         fillMode.setOnCheckedChangeListener { _, checked -> viewModel.setFilling(checked) }
+        removeFill.setOnClickListener { viewModel.removeBackgroundFill() }
         eraserSize.setOnClickListener { showEraserSizeChooserDialog() }
         ibGuide.setOnClickListener { EditorGuideDialog(this@MainActivity, animationsEnabled()).show() }
         ibClear.setOnClickListener { confirmClearCanvas() }
@@ -223,6 +224,7 @@ class MainActivity : AppCompatActivity() {
         val isFilling = state.tool == DrawingTool.FILL
         if (eraserMode.isChecked != isErasing) eraserMode.isChecked = isErasing
         if (fillMode.isChecked != isFilling) fillMode.isChecked = isFilling
+        removeFill.isVisible = isFilling && state.backgroundColor != DrawingUiState.PAPER_COLOR
         eraserSize.isVisible = isErasing
         ViewCompat.setStateDescription(eraserSize, resources.getStringArray(R.array.eraser_size_labels)[state.eraserSizeIndex])
         if (state.pendingBackgroundFill != presentedFill) {

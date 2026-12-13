@@ -21,3 +21,10 @@ The editor additions were committed as `3600166`. Git timestamps record commits 
 - Added a color Fill tool with a reveal from the tap point on iOS and Android.
 - Added a choice to replace a background photo or keep it above the new color.
 - Verified local platform builds and shared Android drawing tests. Release packaging and App Store upload remain paused at Stefan’s request.
+
+## December 13, 2026 — Remove fill continuation
+
+**Observed window:** approximately 16:01–16:04 Central, about 3 minutes elapsed, including local build waits. This is not measured active time.
+
+- Added Remove fill to the Fill controls on iOS and Android. It restores the paper color while retaining strokes and any photo.
+- Verified local platform builds and shared Android drawing tests. The iPhone still had an active colored canvas, so this change was not installed over that session.
