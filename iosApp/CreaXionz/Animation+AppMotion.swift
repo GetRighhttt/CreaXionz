@@ -1,3 +1,10 @@
+//
+//  Animation+AppMotion.swift
+//  CreaXionz
+//
+//  Created by Stefan Bayne on 12/9/26.
+//
+
 import SwiftUI
 
 extension Animation {
@@ -5,6 +12,12 @@ extension Animation {
     static let drawingToolSelection = easeOut(duration: 0.18)
     static let editorGuideEntrance = easeOut(duration: 0.2)
     static let editorGuidePageChange = easeInOut(duration: 0.18)
+    static let editorChrome = easeInOut(duration: 0.24)
+}
+
+extension AnyTransition {
+    static let editorHeader = move(edge: .top).combined(with: .opacity)
+    static let editorDock = move(edge: .bottom).combined(with: .opacity)
 }
 
 enum WordmarkEntranceTiming {

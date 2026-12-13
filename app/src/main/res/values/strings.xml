@@ -14,6 +14,8 @@
     <string name="preparing_share">Preparing drawing to share</string>
     <string name="drawing_share_failed">Couldn’t share the drawing</string>
     <string name="drawing_guide">Drawing guide</string>
+    <string name="hide_tools">Hide drawing tools</string>
+    <string name="show_tools">Show tools</string>
     <string name="guide_close">Close guide</string>
     <string name="guide_back">Back</string>
     <string name="guide_next">Next</string>
@@ -21,12 +23,29 @@
     <string name="guide_step">%1$d of %2$d</string>
     <string name="guide_step_title">%1$s, step %2$d of %3$d</string>
     <string name="guide_canvas_title">Your canvas</string>
-    <string name="guide_canvas_body">Tap for a dot or drag to draw. Try different colors and brush sizes as you go.</string>
+    <string name="guide_canvas_body">Tap for a dot or drag to draw. Pinch to zoom in or out. Try different colors and brush sizes as you go.</string>
     <string name="guide_tools_title">Your tools</string>
     <string name="guide_header_title">Top row</string>
     <string name="guide_header_body">Share opens the share sheet. Download saves a PNG. Photos puts a picture behind your drawing.</string>
     <string name="guide_dock_title">Drawing tools</string>
-    <string name="guide_dock_body">Choose a color and brush size. Undo or Redo a stroke, or use Clear to remove all strokes. When a background is set, Remove photo clears it.</string>
+    <string name="guide_dock_body">Choose a color and brush size. The color wheel lets you pick and save a custom color. Long-press a saved color to remove it. Turn on Blend for translucent strokes. Switch to Eraser and choose its size to remove marks. Use Hide drawing tools for more canvas space, then Show tools to bring them back. Undo or Redo a stroke, or use Clear to remove all strokes.</string>
+    <string name="eraser">Eraser</string>
+    <string name="eraser_size">Eraser size</string>
+    <string name="size">Size</string>
+    <string-array name="eraser_size_labels">
+        <item>Fine</item>
+        <item>Small</item>
+        <item>Medium</item>
+        <item>Large</item>
+        <item>Extra large</item>
+    </string-array>
+    <string name="color_wheel">Color wheel</string>
+    <string name="save_color">Save color</string>
+    <string name="remove_saved_color">Remove saved color</string>
+    <string name="blend_colors">Blend</string>
+    <string name="hue">Hue</string>
+    <string name="saturation">Saturation</string>
+    <string name="brightness">Brightness</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="privacy_policy_url" translatable="false">https://github.com/GetRighhttt/GRDrawingApp/blob/master/PRIVACY.md</string>
     <string name="privacy_policy_open_failed">Couldn’t open the privacy policy</string>
@@ -47,10 +66,14 @@
     <string name="brush_color_pink">Pink brush</string>
     <string name="brush_color_white">White brush</string>
     <string-array name="brush_size_labels">
+        <item>Fine</item>
+        <item>Very small</item>
         <item>Extra small</item>
         <item>Small</item>
         <item>Medium</item>
         <item>Large</item>
         <item>Extra large</item>
+        <item>Huge</item>
+        <item>Massive</item>
     </string-array>
 </resources>

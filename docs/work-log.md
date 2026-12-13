@@ -1,0 +1,15 @@
+# Work log
+
+## December 13, 2026 — canvas controls
+
+**Observed session window:** 12:58–15:15 Central, approximately **2 hours 17 minutes elapsed**. The start is the earliest timestamped build in this conversation; inspection and planning began earlier. This window includes conversation pauses and build waits, so it is **not a measured active or billable time total**.
+
+Work recorded in this session:
+
+- Expanded brush sizes and added custom colors that can be saved and removed.
+- Added pinch zoom and a color blending toggle while retaining selected color and stroke colors.
+- Added an eraser with five sizes, including undo and redo behavior.
+- Added hide and show controls for the editor layout, leaving canvas dimensions stable while controls move.
+- Built both platforms, ran the shared Android drawing engine tests, and installed and launched the iOS build on a physical iPhone. The updated visible iOS layout was captured on the device; the hide and show action itself was not physically exercised.
+
+The implementation remains in the working tree. Git history will date the changes when they are committed, but commit timestamps cannot establish time spent.

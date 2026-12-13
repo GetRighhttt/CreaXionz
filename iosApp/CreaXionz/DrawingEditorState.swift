@@ -1,10 +1,21 @@
+//
+//  DrawingEditorState.swift
+//  CreaXionz
+//
+//  Created by Stefan Bayne on 12/5/26.
+//
+
 import SwiftUI
 import UIKit
 
 struct DrawingEditorState {
     var canvas = DrawingCanvasState()
     var selectedColor = BrushColor.palette[0]
+    var savedColors: [BrushColor] = []
+    var blendsColors = false
     var brushSize = BrushSize.medium
+    var isErasing = false
+    var eraserSize = EraserSize.medium
     var canUndo = false
     var canRedo = false
     var isLoadingPhoto = false
@@ -25,6 +36,7 @@ struct CanvasStroke: @unchecked Sendable {
     let dot: CGPoint?
     let color: CGColor
     let width: CGFloat
+    let isEraser: Bool
 }
 
 struct BrushColor: Identifiable, Equatable, Sendable {
@@ -33,6 +45,10 @@ struct BrushColor: Identifiable, Equatable, Sendable {
 
     var color: Color { Color(uiColor: UIColor(rgb: id)) }
     var argb: Int32 { Int32(bitPattern: 0xFF000000 | id) }
+
+    static func custom(_ id: UInt32) -> Self {
+        .init(id: id & 0xFFFFFF, name: "Saved color")
+    }
 
     static let palette: [Self] = [
         .init(id: 0x111827, name: "Black"),
@@ -53,17 +69,45 @@ struct BrushColor: Identifiable, Equatable, Sendable {
 }
 
 enum BrushSize: CGFloat, CaseIterable, Identifiable {
+    case fine = 1
+    case verySmall = 2
     case extraSmall = 4
     case small = 8
     case medium = 12
     case large = 20
     case extraLarge = 32
+    case huge = 48
+    case massive = 64
 
     var id: Self { self }
 
     var title: LocalizedStringKey {
         switch self {
+        case .fine: "Fine"
+        case .verySmall: "Very small"
         case .extraSmall: "Extra small"
+        case .small: "Small"
+        case .medium: "Medium"
+        case .large: "Large"
+        case .extraLarge: "Extra large"
+        case .huge: "Huge"
+        case .massive: "Massive"
+        }
+    }
+}
+
+enum EraserSize: CGFloat, CaseIterable, Identifiable {
+    case fine = 8
+    case small = 16
+    case medium = 32
+    case large = 64
+    case extraLarge = 96
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .fine: "Fine"
         case .small: "Small"
         case .medium: "Medium"
         case .large: "Large"

@@ -15,6 +15,7 @@ import SwiftUI
 @Observable
 final class DrawingEditorViewModel {
     private(set) var state = DrawingEditorState()
+    @ObservationIgnored private let savedColorsKey = "savedBrushColors"
 
     @ObservationIgnored private let engine = DrawingEngine()
     @ObservationIgnored private var renderedCommandCount = 0
@@ -22,12 +23,54 @@ final class DrawingEditorViewModel {
     @ObservationIgnored private var photoTask: Task<Void, Never>?
     @ObservationIgnored private var exportTask: Task<Void, Never>?
 
+    init() {
+        state.savedColors = (UserDefaults.standard.array(forKey: savedColorsKey) as? [NSNumber])?
+            .map { BrushColor.custom($0.uint32Value) } ?? []
+    }
+
     func selectColor(_ color: BrushColor) {
         state.selectedColor = color
+        state.isErasing = false
+    }
+
+    func saveColor(_ color: BrushColor) {
+        guard !BrushColor.palette.contains(color), !state.savedColors.contains(color) else {
+            state.selectedColor = color
+            state.isErasing = false
+            return
+        }
+        state.savedColors.append(color)
+        state.selectedColor = color
+        state.isErasing = false
+        persistColors()
+    }
+
+    func removeColor(_ color: BrushColor) {
+        state.savedColors.removeAll { $0 == color }
+        if state.selectedColor == color { state.selectedColor = BrushColor.palette[0] }
+        persistColors()
+    }
+
+    func setColorBlending(_ enabled: Bool) {
+        state.blendsColors = enabled
+    }
+
+    private func persistColors() {
+        UserDefaults.standard.set(state.savedColors.map(\.id), forKey: savedColorsKey)
     }
 
     func selectBrushSize(_ size: BrushSize) {
         state.brushSize = size
+        state.isErasing = false
+    }
+
+    func setErasing(_ enabled: Bool) {
+        state.isErasing = enabled
+    }
+
+    func selectEraserSize(_ size: EraserSize) {
+        state.eraserSize = size
+        state.isErasing = true
     }
 
     func beginStroke(at point: CGPoint) {
@@ -35,8 +78,10 @@ final class DrawingEditorViewModel {
         engine.beginStroke(
             x: Float(point.x),
             y: Float(point.y),
-            colorArgb: state.selectedColor.argb,
-            width: Float(state.brushSize.rawValue)
+            colorArgb: state.isErasing ? 0 : state.blendsColors
+                ? Int32(bitPattern: 0x80000000 | state.selectedColor.id)
+                : state.selectedColor.argb,
+            width: Float(state.isErasing ? state.eraserSize.rawValue : state.brushSize.rawValue)
         )
         updateActiveStroke()
     }
@@ -221,7 +266,8 @@ final class DrawingEditorViewModel {
             path: path.copy() ?? path,
             dot: extendsFromStart ? nil : firstPoint,
             color: UIColor(rgb: argb, alpha: alpha).cgColor,
-            width: CGFloat(stroke.width)
+            width: CGFloat(stroke.width),
+            isEraser: alpha == 0
         )
     }
 

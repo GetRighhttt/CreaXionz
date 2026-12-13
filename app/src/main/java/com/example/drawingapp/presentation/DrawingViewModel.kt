@@ -33,17 +33,55 @@ internal class DrawingViewModel(application: Application) : AndroidViewModel(app
     private val messages = Channel<Int>(Channel.BUFFERED)
     private val shareFiles = Channel<Uri>(Channel.BUFFERED)
 
-    private val state = MutableStateFlow(DrawingUiState())
+    private val preferences = application.getSharedPreferences("drawing_palette", 0)
+    private val state = MutableStateFlow(DrawingUiState(
+        savedColors = preferences.getString("colors", "").orEmpty().split(',')
+            .mapNotNull { it.toIntOrNull() }
+    ))
     val uiState = state.asStateFlow()
     val editorMessages = messages.receiveAsFlow()
     val drawingShares = shareFiles.receiveAsFlow()
 
     fun selectColor(color: Int) {
-        state.update { it.copy(brushColor = color) }
+        state.update { it.copy(brushColor = color, isErasing = false) }
+    }
+
+    fun saveColor(color: Int) {
+        state.update { current ->
+            if (color in current.savedColors) current.copy(brushColor = color, isErasing = false)
+            else current.copy(brushColor = color, savedColors = current.savedColors + color, isErasing = false)
+        }
+        persistColors()
+    }
+
+    fun removeColor(color: Int) {
+        state.update { current ->
+            current.copy(
+                savedColors = current.savedColors - color,
+                brushColor = if (current.brushColor == color) 0xFF111827.toInt() else current.brushColor
+            )
+        }
+        persistColors()
+    }
+
+    fun setBlendColors(enabled: Boolean) {
+        state.update { it.copy(blendColors = enabled) }
+    }
+
+    private fun persistColors() {
+        preferences.edit().putString("colors", state.value.savedColors.joinToString(",")).apply()
     }
 
     fun selectBrushSize(index: Int) {
-        state.update { it.copy(brushSizeIndex = index) }
+        state.update { it.copy(brushSizeIndex = index, isErasing = false) }
+    }
+
+    fun setErasing(enabled: Boolean) {
+        state.update { it.copy(isErasing = enabled) }
+    }
+
+    fun selectEraserSize(index: Int) {
+        state.update { it.copy(eraserSizeIndex = index, isErasing = true) }
     }
 
     fun selectBackground(uri: Uri) {
@@ -64,7 +102,11 @@ internal class DrawingViewModel(application: Application) : AndroidViewModel(app
 
     fun beginStroke(x: Float, y: Float) {
         val current = state.value
-        engine.beginStroke(x, y, current.brushColor, widthForBrush(current.brushSizeIndex))
+        val color = if (current.isErasing) 0 else if (current.blendColors) current.brushColor and 0x00FFFFFF or 0x80000000.toInt()
+            else current.brushColor
+        val width = if (current.isErasing) eraserSizes[current.eraserSizeIndex]
+            else widthForBrush(current.brushSizeIndex)
+        engine.beginStroke(x, y, color, width)
         publishCanvas()
     }
 
@@ -147,6 +189,7 @@ internal class DrawingViewModel(application: Application) : AndroidViewModel(app
     fun widthForBrush(index: Int): Float = brushSizes[index]
 
     private companion object {
-        val brushSizes = floatArrayOf(4f, 8f, 12f, 20f, 32f)
+        val brushSizes = floatArrayOf(1f, 2f, 4f, 8f, 12f, 20f, 32f, 48f, 64f)
+        val eraserSizes = floatArrayOf(8f, 16f, 32f, 64f, 96f)
     }
 }

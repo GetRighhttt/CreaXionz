@@ -39,6 +39,8 @@ final class DrawingTouchView: UIView {
     var onCancel: (() -> Void)?
 
     private var activeTouch: UITouch?
+    private var zoom: CGFloat = 1
+    private var pinchStartZoom: CGFloat = 1
 
     init() {
         super.init(frame: .zero)
@@ -49,6 +51,7 @@ final class DrawingTouchView: UIView {
         accessibilityTraits.insert(.allowsDirectInteraction)
         accessibilityDirectTouchOptions = .requiresActivation
         accessibilityHint = String(localized: "Double-tap to activate the canvas, then tap or drag to draw.")
+        addGestureRecognizer(UIPinchGestureRecognizer(target: self, action: #selector(handlePinch(_:))))
     }
 
     @available(*, unavailable)
@@ -58,25 +61,42 @@ final class DrawingTouchView: UIView {
 
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
+        context.translateBy(x: bounds.midX, y: bounds.midY)
+        context.scaleBy(x: zoom, y: zoom)
+        context.translateBy(x: -bounds.midX, y: -bounds.midY)
         CanvasRenderer.draw(canvas, in: context, bounds: bounds)
+    }
+
+    @objc private func handlePinch(_ recognizer: UIPinchGestureRecognizer) {
+        if recognizer.state == .began {
+            if activeTouch != nil { onCancel?(); activeTouch = nil }
+            pinchStartZoom = zoom
+        }
+        zoom = min(6, max(1, pinchStartZoom * recognizer.scale))
+        setNeedsDisplay()
+    }
+
+    private func canvasPoint(_ point: CGPoint) -> CGPoint {
+        CGPoint(x: bounds.midX + (point.x - bounds.midX) / zoom,
+                y: bounds.midY + (point.y - bounds.midY) / zoom)
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard activeTouch == nil, let touch = touches.first else { return }
         activeTouch = touch
-        onBegin?(touch.location(in: self))
+        onBegin?(canvasPoint(touch.location(in: self)))
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = activeTouch, touches.contains(touch) else { return }
         let samples = event?.coalescedTouches(for: touch) ?? [touch]
-        onMove?(samples.map { $0.location(in: self) })
+        onMove?(samples.map { canvasPoint($0.location(in: self)) })
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = activeTouch, touches.contains(touch) else { return }
         activeTouch = nil
-        onEnd?(touch.location(in: self))
+        onEnd?(canvasPoint(touch.location(in: self)))
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -93,6 +113,7 @@ enum CanvasRenderer {
 
         drawBackground(canvas.background, in: bounds)
 
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
         context.setLineCap(.round)
         context.setLineJoin(.round)
         for stroke in canvas.strokes {
@@ -101,6 +122,7 @@ enum CanvasRenderer {
         if let activeStroke = canvas.activeStroke {
             draw(activeStroke, in: context)
         }
+        context.endTransparencyLayer()
     }
 
     static func png(_ canvas: DrawingCanvasState, size: CGSize, scale: CGFloat) async -> Data? {
@@ -135,6 +157,9 @@ enum CanvasRenderer {
     }
 
     private static func draw(_ stroke: CanvasStroke, in context: CGContext) {
+        context.saveGState()
+        if stroke.isEraser { context.setBlendMode(.clear) }
+        defer { context.restoreGState() }
         if let dot = stroke.dot {
             let radius = stroke.width / 2
             context.setFillColor(stroke.color)

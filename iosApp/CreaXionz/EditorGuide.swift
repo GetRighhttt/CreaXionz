@@ -1,3 +1,10 @@
+//
+//  EditorGuide.swift
+//  CreaXionz
+//
+//  Created by Stefan Bayne on 12/5/26.
+//
+
 import SwiftUI
 
 struct EditorGuide: View {
@@ -35,7 +42,7 @@ struct EditorGuide: View {
                             .accessibilityLabel(Text(page.accessibleTitle))
                             .accessibilityFocused($titleFocused)
                         if page == .canvas {
-                            Text("Tap for a dot or drag to draw. Try different colors and brush sizes as you go.")
+                            Text("Tap for a dot or drag to draw. Pinch to zoom in or out. Try different colors and brush sizes as you go.")
                         } else {
                             guideSection(
                                 "Top row",
@@ -43,7 +50,7 @@ struct EditorGuide: View {
                             )
                             guideSection(
                                 "Drawing tools",
-                                "Choose a color and brush size. Undo or Redo a stroke, or use Clear to remove all strokes. When a background is set, Remove photo clears it."
+                                "Choose a color and brush size. The color wheel lets you pick a custom color; tap plus to save it, or long-press a saved color to remove it. Turn on Blend for translucent strokes. Switch to Eraser and choose its size to remove marks. Use Hide drawing tools for more canvas space, then Show tools to bring them back. Undo or Redo a stroke, or use Clear to remove all strokes."
                             )
                         }
                     }
