@@ -84,7 +84,11 @@ enum CanvasRenderer {
         context.setFillColor(EditorTheme.paper.cgColor)
         context.fill(bounds)
 
-        if let image = canvas.background, image.size.width > 0, image.size.height > 0 {
+        if
+            let image = canvas.background,
+            image.size.width > 0,
+            image.size.height > 0
+        {
             let scale = max(bounds.width / image.size.width, bounds.height / image.size.height)
             let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
             let frame = CGRect(

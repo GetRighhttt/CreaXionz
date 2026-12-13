@@ -120,8 +120,14 @@ final class DrawingEditorViewModel {
     }
 
     func prepareExport(canvasSize: CGSize, scale: CGFloat) {
-        guard canvasSize.width > 0, canvasSize.height > 0,
-              !state.isPreparingExport, state.export == nil else { return }
+        guard
+            canvasSize.width > 0,
+            canvasSize.height > 0,
+            !state.isPreparingExport,
+            state.export == nil
+        else {
+            return
+        }
         let canvas = state.canvas
         state.isPreparingExport = true
         exportTask = Task { [weak self] in
@@ -211,8 +217,10 @@ final class DrawingEditorViewModel {
                 kCGImageSourceCreateThumbnailWithTransform: true,
                 kCGImageSourceThumbnailMaxPixelSize: 4096
             ] as CFDictionary
-            guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-                  let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else {
+            guard
+                let source = CGImageSourceCreateWithData(data as CFData, nil),
+                let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options)
+            else {
                 return nil
             }
             return UIImage(cgImage: image)
