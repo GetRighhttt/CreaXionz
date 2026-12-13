@@ -1,5 +1,9 @@
 # Changelog
 
+## iOS 1.0.2 (4)
+
+- Replace the app icon with the supplied CreaXionz artwork.
+
 ## iOS 1.0.1 (3)
 
 - Replace the app icon with a square crop of a drawing made in CreaXionz.
