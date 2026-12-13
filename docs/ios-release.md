@@ -9,8 +9,9 @@
 - Automatic release after approval and immediate availability to all users are selected in the draft.
 - The new 1024 × 1024 app icon is in the asset catalog.
 - An unsigned Release archive of build 4 compiled successfully on December 13, 2026. Build 5 requires a fresh signed archive, validation, and device check.
-- The App Store Connect description and What's New copy now describe the new tools. The draft still has seven older iPhone screenshots and one older 13-inch iPad screenshot.
-- A 13-inch iPad Pro simulator check found Blend wrapping in build 4. The wider control renders on one line in the editor; a full iPad flow and refreshed screenshot are still pending for build 5.
+- The App Store Connect description, What's New copy, and App Review notes now describe the new tools. The obsolete build-2 walkthrough claim was removed; a new build-5 recording still needs attachment before submission.
+- App Store Connect has finished processing build 4 and shows **Ready to Submit**. Leave build 4 unselected.
+- The draft still has seven older iPhone screenshots and one older 13-inch iPad screenshot. A 13-inch iPad Pro simulator check found Blend wrapping in build 4; the wider control renders on one line in the build-5 editor. A full iPad flow and refreshed store media are still pending.
 
 ### Candidate checks before upload
 
