@@ -13,15 +13,14 @@
 - App Store Connect shows builds 4 and 5 as **Ready to Submit**. The 1.0.2 draft saved build 5 as its selected build on December 13, 2026.
 - On the physical iPhone 17 Pro running build 1.0.2 (5), the user confirmed the same imported photo fits in the canvas after pinch zoom and appears correctly in the saved or shared PNG. A device screenshot independently showed the photo fitted within the canvas.
 - A temporary XCUI test passed on the physical iPhone 17 Pro with build 5: launch, bundled sample photo, red stroke, Undo, Redo, and Save PNG. A native QuickTime recording captured that flow and is saved in App Review Information. The raw local movie is `/tmp/CreaXionz-1.0.2-5-App-Review.mov`; a trimmed local copy is `/tmp/CreaXionz-1.0.2-5-Review-Clean.mov`.
-- The draft still has seven older iPhone screenshots and one older 13-inch iPad screenshot. A 13-inch iPad Pro simulator check found Blend wrapping in build 4; the wider control renders on one line in the build-5 editor. A full iPad flow and refreshed store media are still pending.
+- The draft now has two current build-5 iPhone screenshots and two current build-5 13-inch iPad screenshots: welcome and the bundled sample photo in the editor. Both simulator UI capture tests passed, the PNGs were checked at full device resolution (1206 × 2622 and 2064 × 2752), and the saved App Store Connect sets were verified after reload. The old screenshots were removed from the listing and remain recoverable in the Asset Library. A 13-inch iPad Pro simulator check found Blend wrapping in build 4; the wider control renders on one line in the build-5 editor.
 
 ### Candidate checks before upload
 
 1. Complete a physical-device walkthrough of brush sizes and colors, saved color removal, blending, eraser sizes, fill and Remove fill, photo keep/replace choices, hide/show controls, and undo/redo. The imported-photo fit, pinch zoom, and PNG export check passed on build 5.
 2. Open an exported PNG that includes fill, photo, and strokes to verify its complete composition.
-3. Check the iPad layout and refresh screenshots that no longer match the editor.
-4. Refresh the iPhone and iPad store screenshots with build-5 media.
-5. Verify the selected build, reviewer attachment, and refreshed store media in the saved draft before submission.
+3. Complete the remaining iPad interactions and confirm an exported PNG with fill, photo, and strokes.
+4. Verify the selected build, reviewer attachment, and refreshed store media in the saved draft before submission. The build, attachment, and screenshot sets were saved and checked on December 13, 2026.
 
 ## Version 1.0.1 (3)
 
