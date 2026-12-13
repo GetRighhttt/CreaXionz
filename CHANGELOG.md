@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## iOS 1.0.2 (4)
 
 - Add fine and large brush sizes, custom saved colors, color blending, and pinch zoom on iOS and Android.
 - Add an eraser with five independent sizes and undo and redo support.

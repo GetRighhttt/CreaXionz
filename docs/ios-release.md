@@ -1,5 +1,24 @@
 # iOS release
 
+## Version 1.0.2 (4) — preparation
+
+- Bundle ID `com.stefan.creaxionz`
+- Source `a19b85d` on `master`, with version and release notes on `release/creaxionz-1.0.2`
+- [App Store Connect draft](https://appstoreconnect.apple.com/apps/6843555700/distribution/ios/version/inflight) is **Prepare for Submission** with no selected build as of December 13, 2026.
+- The latest build visible in App Store Connect is 1.0.1 (3). Version 1.0.2 (4) is the next release candidate.
+- Automatic release after approval and immediate availability to all users are selected in the draft.
+- The new 1024 × 1024 app icon is in the asset catalog.
+- An unsigned Release archive compiled successfully on December 13, 2026; its packaged version is 1.0.2 (4). Signing and App Store validation remain pending.
+- The App Store Connect description and What's New copy now describe the new tools. The draft still has seven older iPhone screenshots and one older 13-inch iPad screenshot.
+
+### Candidate checks before upload
+
+1. Archive and validate a signed 1.0.2 (4) release build, then install that exact candidate on the physical iPhone.
+2. Walk through brush sizes and colors, saved color removal, blending, eraser sizes, pinch zoom, fill and Remove fill, photo keep/replace choices, hide/show controls, undo/redo, PNG export, and sharing. Open the exported PNG to verify its color, photo, strokes, and zoom-independent composition.
+3. Check the iPad layout and refresh screenshots that no longer match the editor.
+4. Record a short physical-device walkthrough of the release candidate and attach it to App Review Information. Replace the reviewer notes that still describe build 2 and the old controls.
+5. Select the processed 1.0.2 (4) build and verify the saved draft before submission.
+
 ## Version 1.0.1 (3)
 
 - Bundle ID `com.stefan.creaxionz`
