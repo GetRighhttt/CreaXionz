@@ -3,7 +3,7 @@
 ## December 14, 2026 — next iOS release handoff
 
 - App: CreaXionz, bundle ID `com.stefan.creaxionz`, App Store Connect app `6843555700`, Apple team `5P5T7XT5P2`.
-- Source branch: `master`. Source commit: **SOURCE_COMMIT_PENDING**. Android and Apple changes are committed together; use this source for the next candidate.
+- Source branch: `master`. Source commit: [`dba5404`](https://github.com/GetRighhttt/GRDrawingApp/commit/dba540489bd2d3fe25ed6179334b18800200c219). Android and Apple changes are committed together; use this source for the next candidate.
 - Outcome of this handoff: source prepared for a release agent. No new signed archive, upload, TestFlight assignment, App Review submission or public release was performed in this step.
 - Current source settings still read **1.0.1 (3)** in both Xcode configurations. Do not archive/upload under those stale numbers. Local prior release history records **1.0.2 (5)**; the installed production crash report also identified that version. Verify live App Store Connect status, select the intended marketing version and next unused build, then update both configurations and commit before archiving. If 1.0.2 is live, 1.0.3 is a reasonable next patch version; do not assume build 6 remains unused.
 - Previous 1.0.2 preparation history and saved media are on [`release/creaxionz-1.0.2` at `848b864`](https://github.com/GetRighhttt/GRDrawingApp/blob/848b864/docs/ios-release.md). That branch was inspected but was not merged into this source. Its photo-fit behavior and Blend layout fix are superseded by the current document renderer and editor. Its account-status statements are historical, not a fresh App Store Connect check.
