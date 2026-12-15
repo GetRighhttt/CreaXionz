@@ -11,5 +11,6 @@ internal class CanvasStroke(
     val id: Long,
     val color: Int,
     val width: Float,
-    val commands: List<CanvasCommand>
+    val commands: List<CanvasCommand>,
+    val isEraser: Boolean,
 )

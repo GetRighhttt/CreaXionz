@@ -1,0 +1,7 @@
+Device: iPhone, OS: 27.3
+PASS: legacy migration, wide swatch reload, invalid-save recovery
+PASS: picker → fill/brush → shared history → PNG; undo/redo
+PASS: P3 blending, explicit eraser, undo eraser
+PASS: top-left coordinates and 8-bit P3 preview match
+PASS: P3 photo background and orientation
+PASS: export success/failure states and worker cancellation

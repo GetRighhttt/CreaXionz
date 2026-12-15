@@ -10,6 +10,7 @@ import UIKit
 
 struct DrawingEditorState {
     var canvas = DrawingCanvasState()
+    var document: DrawingDocumentGeometry?
     var selectedColor = BrushColor.palette[0]
     var savedColors: [BrushColor] = []
     var blendsColors = false
@@ -26,10 +27,10 @@ struct DrawingEditorState {
 }
 
 struct DrawingCanvasState: Sendable {
-    static let paperColor: UInt32 = 0xFFFEF7
+    static let paperColor = DrawingColorValue(rgb: 0xFFFEF7)
 
     var background: UIImage?
-    var backgroundColor: UInt32 = paperColor
+    var backgroundColor = paperColor
     var fillOrigin: CGPoint = .zero
     var fillRevision = 0
     var strokes: [CanvasStroke] = []
@@ -44,7 +45,7 @@ enum DrawingTool: Hashable {
 /// Captures the color at tap time while the photo choice is pending.
 struct BackgroundFill {
     let point: CGPoint
-    let color: UInt32
+    let color: DrawingColorValue
 }
 
 /// Shares completed paths with background PNG rendering; paths are never mutated after publication.
@@ -57,14 +58,24 @@ struct CanvasStroke: @unchecked Sendable {
 }
 
 struct BrushColor: Identifiable, Equatable, Sendable {
-    let id: UInt32
+    let value: DrawingColorValue
     let name: LocalizedStringResource
 
-    var color: Color { Color(uiColor: UIColor(rgb: id)) }
-    var argb: Int32 { Int32(bitPattern: 0xFF000000 | id) }
+    var id: DrawingColorValue { value }
+    var color: Color { Color(cgColor: AppleColorService.color(from: value)) }
 
-    static func custom(_ id: UInt32) -> Self {
-        .init(id: id & 0xFFFFFF, name: "Saved color")
+    init(id: UInt32, name: LocalizedStringResource) {
+        value = DrawingColorValue(rgb: id)
+        self.name = name
+    }
+
+    private init(value: DrawingColorValue) {
+        self.value = value
+        name = "Saved color"
+    }
+
+    static func custom(_ value: DrawingColorValue) -> Self {
+        Self(value: value)
     }
 
     static let palette: [Self] = [
@@ -81,7 +92,7 @@ struct BrushColor: Identifiable, Equatable, Sendable {
     ]
 
     static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.id == rhs.id
+        lhs.value == rhs.value
     }
 }
 

@@ -17,7 +17,13 @@ struct DrawingEditorView: View {
     @ScaledMetric(relativeTo: .title3) private var titlePointSize = 20.0
     @AccessibilityFocusState private var guideFocused: Bool
     @State private var selectedPhoto: PhotosPickerItem?
-    @State private var canvasSize = CGSize.zero
+    @State private var headerHeight: CGFloat = 0
+    @State private var dockHeight: CGFloat = 0
+    @State private var hiddenHeaderHeight: CGFloat = 44
+    @State private var isNavigating = false
+    @State private var viewportRequest: CanvasViewportRequest?
+    @State private var viewportRequestID = 0
+    @State private var viewportStatus = CanvasViewportStatus(magnification: 1, isAtFit: true)
     @State private var showsClearConfirmation = false
     @State private var showsExporter = false
     @State private var showsGuide = false
@@ -39,6 +45,7 @@ struct DrawingEditorView: View {
                         .padding(.horizontal, 8)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22))
                         .transition(.editorHeader)
+                        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headerHeight = $0 }
                 }
 
                 Spacer(minLength: 0)
@@ -46,6 +53,7 @@ struct DrawingEditorView: View {
                 if !hidesTools {
                     toolDock
                         .transition(.editorDock)
+                        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { dockHeight = $0 }
                 }
             }
 
@@ -64,6 +72,7 @@ struct DrawingEditorView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Show drawing tools")
+                        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { hiddenHeaderHeight = $0 }
                     }
                     Spacer()
                 }
@@ -119,17 +128,10 @@ struct DrawingEditorView: View {
             viewModel.loadBackground(item)
             selectedPhoto = nil
         }
+        .onChange(of: viewModel.state.tool) { _, _ in isNavigating = false }
         .onChange(of: pickedColor) { _, color in
-            let uiColor = UIColor(color)
-            var red: CGFloat = 0
-            var green: CGFloat = 0
-            var blue: CGFloat = 0
-            var alpha: CGFloat = 0
-            guard uiColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return }
-            let rgb = UInt32((red * 255).rounded()) << 16
-                | UInt32((green * 255).rounded()) << 8
-                | UInt32((blue * 255).rounded())
-            viewModel.selectColor(.custom(rgb))
+            isNavigating = false
+            viewModel.selectPickedColor(UIColor(color).cgColor)
         }
         .onChange(of: viewModel.state.export != nil) { _, hasExport in
             showsExporter = hasExport
@@ -223,22 +225,22 @@ struct DrawingEditorView: View {
             .accessibilityLabel("Hide drawing tools")
 
             ShareLink(
-                item: viewModel.drawingToShare(canvasSize: canvasSize, scale: displayScale),
+                item: viewModel.drawingToShare(),
                 preview: SharePreview("CreaXionz Drawing")
             ) {
                 toolIcon("square.and.arrow.up")
             }
             .buttonStyle(.plain)
-            .disabled(viewModel.state.isPreparingExport || canvasSize == .zero)
+            .disabled(viewModel.state.isPreparingExport || viewModel.state.document == nil)
             .accessibilityLabel("Share drawing")
 
             Button {
-                viewModel.prepareExport(canvasSize: canvasSize, scale: displayScale)
+                viewModel.prepareExport()
             } label: {
                 toolIcon("square.and.arrow.down", isBusy: viewModel.state.isPreparingExport)
             }
             .buttonStyle(.plain)
-            .disabled(viewModel.state.isPreparingExport || canvasSize == .zero)
+            .disabled(viewModel.state.isPreparingExport || viewModel.state.document == nil)
             .accessibilityLabel("Save PNG")
             .accessibilityValue(viewModel.state.isPreparingExport ? Text("Preparing PNG") : Text(""))
 
@@ -255,6 +257,14 @@ struct DrawingEditorView: View {
         DrawingSurface(
             canvas: viewModel.state.canvas,
             tool: viewModel.state.tool,
+            documentSize: viewModel.state.document?.size ?? .zero,
+            isNavigating: isNavigating,
+            obscuredInsets: UIEdgeInsets(
+                top: hidesTools ? hiddenHeaderHeight + 16 : headerHeight + 8,
+                left: 8, bottom: hidesTools ? 8 : dockHeight + 8, right: 8
+            ),
+            viewportRequest: viewportRequest,
+            onViewportChange: { viewportStatus = $0 },
             onBegin: viewModel.beginStroke,
             onMove: viewModel.moveStroke,
             onEnd: viewModel.endStroke,
@@ -263,7 +273,9 @@ struct DrawingEditorView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipShape(canvasShape)
         .overlay { canvasShape.strokeBorder(theme.border).allowsHitTesting(false) }
-        .onGeometryChange(for: CGSize.self, of: \.size) { canvasSize = $0 }
+        .onGeometryChange(for: CGSize.self, of: \.size) { size in
+            viewModel.configureDocumentIfNeeded(size: size, scale: displayScale)
+        }
     }
 
     private var toolDock: some View {
@@ -330,11 +342,12 @@ struct DrawingEditorView: View {
                 .toggleStyle(.button)
                 .font(.caption.weight(.semibold))
                 .accessibilityLabel("Blend colors")
-                .frame(width: 56)
+                .frame(minWidth: 72)
                 .frame(minHeight: 44)
                 Menu {
                     ForEach(BrushSize.allCases) { size in
                         Button {
+                            isNavigating = false
                             viewModel.selectBrushSize(size)
                         } label: {
                             if size == viewModel.state.brushSize {
@@ -388,7 +401,10 @@ struct DrawingEditorView: View {
             HStack(spacing: 8) {
                 Picker("Drawing tool", selection: Binding(
                     get: { viewModel.state.tool },
-                    set: viewModel.selectTool
+                    set: { tool in
+                        isNavigating = false
+                        viewModel.selectTool(tool)
+                    }
                 )) {
                     Label("Brush", systemImage: "paintbrush.pointed").tag(DrawingTool.brush)
                     Label("Eraser", systemImage: "eraser").tag(DrawingTool.eraser)
@@ -426,6 +442,7 @@ struct DrawingEditorView: View {
                     .accessibilityValue(Text(viewModel.state.eraserSize.title))
                 }
             }
+            viewportControls
         }
         .padding(8)
         .background(theme.dock, in: RoundedRectangle(cornerRadius: 22))
@@ -436,10 +453,59 @@ struct DrawingEditorView: View {
         4 + viewModel.state.brushSize.rawValue * 0.4
     }
 
+    /// Sends discrete navigation requests; the UIKit viewport retains zoom and offset ownership.
+    private func navigate(_ action: CanvasViewportRequest.Action) {
+        viewportRequestID += 1
+        viewportRequest = CanvasViewportRequest(id: viewportRequestID, action: action)
+    }
+
+    private var viewportControls: some View {
+        HStack(spacing: 6) {
+            Button {
+                isNavigating.toggle()
+                viewModel.cancelStroke()
+            } label: {
+                Label("Hand", systemImage: "hand.draw")
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 44)
+                    .background(isNavigating ? theme.brand : theme.tool, in: Capsule())
+                    .foregroundStyle(isNavigating ? theme.onBrand : theme.ink)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Hand tool")
+            .accessibilityValue(isNavigating ? Text("On") : Text("Off"))
+            .accessibilityHint("Drag to move around the magnified drawing.")
+
+            Spacer(minLength: 0)
+            Button { navigate(.zoomOut) } label: { toolIcon("minus.magnifyingglass") }
+                .buttonStyle(.plain)
+                .disabled(viewportStatus.magnification <= 1.001)
+                .accessibilityLabel("Zoom out")
+            Text("\(Int((viewportStatus.magnification * 100).rounded()))%")
+                .font(.caption.monospacedDigit())
+                .frame(minWidth: 44)
+                .accessibilityLabel("Magnification")
+                .accessibilityValue(Text("\(Int((viewportStatus.magnification * 100).rounded())) percent"))
+            Button { navigate(.zoomIn) } label: { toolIcon("plus.magnifyingglass") }
+                .buttonStyle(.plain)
+                .disabled(viewportStatus.magnification >= 5.999)
+                .accessibilityLabel("Zoom in")
+            Button("Fit") { navigate(.fit) }
+                .font(.caption.weight(.semibold))
+                .frame(minWidth: 44, minHeight: 44)
+                .background(theme.tool, in: Capsule())
+                .buttonStyle(.plain)
+                .accessibilityLabel("Fit entire drawing")
+        }
+        .disabled(viewModel.state.document == nil)
+    }
+
     private func paletteButton(_ color: BrushColor) -> some View {
         let selected = color == viewModel.state.selectedColor
 
         return Button {
+            isNavigating = false
             viewModel.selectColor(color)
             pickedColor = color.color
         } label: {

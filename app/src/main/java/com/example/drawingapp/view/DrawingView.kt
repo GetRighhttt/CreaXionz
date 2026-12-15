@@ -1,123 +1,164 @@
 package com.example.drawingapp.view
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
-import androidx.core.graphics.withScale
-import com.example.drawingapp.presentation.CanvasCommand
-import com.example.drawingapp.presentation.CanvasStroke
+import android.view.ViewConfiguration
+import com.example.drawingapp.R
+import com.example.drawingapp.presentation.AndroidDrawingRenderer
+import com.example.drawingapp.presentation.DrawingCanvasUiState
+import com.example.drawingapp.presentation.DrawingDocumentGeometry
+import com.example.drawingapp.presentation.DrawingTool
+import com.example.drawingapp.presentation.EditorAction
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
 
 /**
- * Converts touch coordinates to logical units and renders the paths supplied by the editor.
- * The view keeps a path cache so a move only appends new commands.
+ * Hosts the native canvas in Compose. Document bounds are captured once by the ViewModel. Fit and
+ * centered 1–6× zoom remain renderer state; input is transformed back into document units before
+ * synchronous dispatch. Android microscope panning is a separate gesture adaptation, not added here.
+ * A navigation sequence cancels provisional input and suppresses drawing through the last finger-up.
+ * Fill requires a stationary single-pointer tap, so pinching cannot leave an accidental fill.
  *
  * @author Stefan Bayne
  * @since 2022-06-15
  */
-class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeJoin = Paint.Join.ROUND
-        strokeCap = Paint.Cap.ROUND
-    }
-    private val clearMode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
-    private var renderedStrokes = emptyList<RenderedStroke>()
-    private var lastStrokes = emptyList<CanvasStroke>()
-    private var renderedActive: RenderedStroke? = null
-    private var activePointerId = MotionEvent.INVALID_POINTER_ID
+class DrawingView(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+    private val renderer = AndroidDrawingRenderer()
+    private var state = DrawingCanvasUiState()
+    private var document: DrawingDocumentGeometry? = null
+    private var tool = DrawingTool.BRUSH
+    private var activePointer = MotionEvent.INVALID_POINTER_ID
+    private var sequenceTool = tool
+    private var downX = 0f
+    private var downY = 0f
+    private var suppressed = false
     private var zoom = 1f
-    private var pinching = false
+    private var previousFill: DrawingCanvasUiState? = null
+    private var initialized = false
+    private var fillProgress = 1f
+    private var fillAnimator: ValueAnimator? = null
+    private val revealPath = Path()
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val scaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
         override fun onScale(detector: ScaleGestureDetector): Boolean {
             zoom = (zoom * detector.scaleFactor).coerceIn(1f, 6f)
-            onZoomChanged?.invoke(zoom)
             invalidate()
             return true
         }
     })
+    internal var onAction: ((EditorAction) -> Unit)? = null
 
-    internal var onBeginStroke: ((Float, Float) -> Unit)? = null
-    internal var onMoveStroke: ((Float, Float) -> Unit)? = null
-    internal var onEndStroke: ((Float, Float) -> Unit)? = null
-    internal var onCancelStroke: (() -> Unit)? = null
-    internal var onZoomChanged: ((Float) -> Unit)? = null
+    init { contentDescription = context.getString(R.string.drawing_canvas) }
 
-    internal fun setZoomForExport(value: Float): Float {
-        val previous = zoom
-        zoom = value
-        invalidate()
-        return previous
-    }
-
-    internal fun render(strokes: List<CanvasStroke>, active: CanvasStroke?) {
-        if (strokes !== lastStrokes) {
-            val existing = renderedStrokes.associateBy(RenderedStroke::id)
-            renderedStrokes = strokes.map { stroke ->
-                val previous = existing[stroke.id] ?: renderedActive?.takeIf { it.id == stroke.id }
-                (previous ?: RenderedStroke(stroke)).apply { append(stroke) }
+    internal fun render(canvas: DrawingCanvasUiState, geometry: DrawingDocumentGeometry?, selectedTool: DrawingTool) {
+        if (tool != selectedTool) cancelTouch()
+        tool = selectedTool
+        document = geometry
+        if (initialized && canvas.fillRevision != state.fillRevision) {
+            fillAnimator?.cancel()
+            previousFill = state
+            fillProgress = 0f
+            fillAnimator = animateBackgroundFill { progress ->
+                fillProgress = progress
+                if (progress >= 1f) previousFill = null
+                invalidate()
             }
-            lastStrokes = strokes
         }
-        renderedActive = active?.let { stroke ->
-            val previous = renderedActive?.takeIf { it.id == stroke.id }
-            (previous ?: RenderedStroke(stroke)).apply { append(stroke) }
-        }
+        initialized = true
+        state = canvas
+        configureDocumentIfNeeded()
         postInvalidateOnAnimation()
     }
 
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        cancelTouch()
+        configureDocumentIfNeeded()
+    }
+
+    private fun configureDocumentIfNeeded() {
+        if (document == null && width > 0 && height > 0) {
+            val density = resources.displayMetrics.density
+            onAction?.invoke(EditorAction.ConfigureDocument(DrawingDocumentGeometry(width / density, height / density, density)))
+        }
+    }
+
+    private val documentScale: Float get() = document?.let { min(width / it.width, height / it.height) * zoom } ?: 1f
+    private val offsetX: Float get() = (width - (document?.width ?: 0f) * documentScale) / 2f
+    private val offsetY: Float get() = (height - (document?.height ?: 0f) * documentScale) / 2f
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val layer = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
-        val density = resources.displayMetrics.density
-        canvas.withScale(density, density) {
-            val centerX = width / density / 2f
-            val centerY = height / density / 2f
-            withScale(zoom, zoom, centerX, centerY) {
-                renderedStrokes.forEach { drawStroke(this, it) }
-                renderedActive?.let { drawStroke(this, it) }
-            }
-        }
-        canvas.restoreToCount(layer)
+        val geometry = document ?: return
+        canvas.save()
+        canvas.translate(offsetX, offsetY)
+        canvas.scale(documentScale, documentScale)
+        canvas.clipRect(0f, 0f, geometry.width, geometry.height)
+        val previous = previousFill
+        if (previous != null && fillProgress < 1f) {
+            renderer.drawBackground(canvas, geometry, previous.backgroundColor, previous.background)
+            val radius = hypot(max(state.fillX, geometry.width - state.fillX), max(state.fillY, geometry.height - state.fillY)) * fillProgress
+            revealPath.reset()
+            revealPath.addCircle(state.fillX, state.fillY, radius, Path.Direction.CW)
+            canvas.save()
+            canvas.clipPath(revealPath)
+            renderer.drawBackground(canvas, geometry, state.backgroundColor, state.background)
+            canvas.restore()
+            renderer.drawStrokes(canvas, geometry, state.strokes, state.activeStroke)
+        } else renderer.draw(canvas, geometry, state)
+        canvas.restore()
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val density = resources.displayMetrics.density
-        scaleDetector.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
             cancelTouch()
-            pinching = true
+            suppressed = true
         }
-        if (pinching) {
+        scaleDetector.onTouchEvent(event)
+        if (suppressed) {
             if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
-                pinching = false
+                suppressed = false
+                parent?.requestDisallowInterceptTouchEvent(false)
             }
             return true
         }
-        fun canvasX(x: Float) = width / density / 2f + (x / density - width / density / 2f) / zoom
-        fun canvasY(y: Float) = height / density / 2f + (y / density - height / density / 2f) / zoom
+        fun x(value: Float) = (value - offsetX) / documentScale
+        fun y(value: Float) = (value - offsetY) / documentScale
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                parent.requestDisallowInterceptTouchEvent(true)
-                activePointerId = event.getPointerId(0)
-                onBeginStroke?.invoke(canvasX(event.x), canvasY(event.y))
+                parent?.requestDisallowInterceptTouchEvent(true)
+                activePointer = event.getPointerId(0)
+                downX = event.x
+                downY = event.y
+                sequenceTool = tool
+                onAction?.invoke(EditorAction.BeginStroke(x(event.x), y(event.y)))
             }
             MotionEvent.ACTION_MOVE -> {
-                val index = event.findPointerIndex(activePointerId)
-                if (index >= 0) {
-                    onMoveStroke?.invoke(canvasX(event.getX(index)), canvasY(event.getY(index)))
+                val index = event.findPointerIndex(activePointer)
+                if (index < 0) return true
+                if (sequenceTool == DrawingTool.FILL) {
+                    if (hypot(event.getX(index) - downX, event.getY(index) - downY) > touchSlop) {
+                        cancelTouch()
+                        suppressed = true
+                    }
+                } else {
+                    for (history in 0 until event.historySize) {
+                        onAction?.invoke(EditorAction.MoveStroke(x(event.getHistoricalX(index, history)), y(event.getHistoricalY(index, history))))
+                    }
+                    onAction?.invoke(EditorAction.MoveStroke(x(event.getX(index)), y(event.getY(index))))
                 }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
-                val index = event.actionIndex
-                if (event.getPointerId(index) == activePointerId) {
-                    onEndStroke?.invoke(canvasX(event.getX(index)), canvasY(event.getY(index)))
+            MotionEvent.ACTION_UP -> {
+                if (activePointer != MotionEvent.INVALID_POINTER_ID) {
+                    val stationary = hypot(event.x - downX, event.y - downY) <= touchSlop
+                    if (sequenceTool == DrawingTool.FILL && !stationary) onAction?.invoke(EditorAction.CancelStroke)
+                    else onAction?.invoke(EditorAction.EndStroke(x(event.x), y(event.y)))
                     releasePointer()
                     performClick()
                 }
@@ -127,74 +168,24 @@ class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         return true
     }
 
-    override fun onDetachedFromWindow() {
-        cancelTouch()
-        super.onDetachedFromWindow()
-    }
-
-    override fun performClick(): Boolean {
-        super.performClick()
-        return true
-    }
+    override fun performClick(): Boolean { super.performClick(); return true }
 
     private fun cancelTouch() {
-        if (activePointerId == MotionEvent.INVALID_POINTER_ID) return
-        onCancelStroke?.invoke()
+        if (activePointer != MotionEvent.INVALID_POINTER_ID) onAction?.invoke(EditorAction.CancelStroke)
         releasePointer()
     }
 
     private fun releasePointer() {
-        activePointerId = MotionEvent.INVALID_POINTER_ID
+        activePointer = MotionEvent.INVALID_POINTER_ID
         parent?.requestDisallowInterceptTouchEvent(false)
     }
 
-    private fun drawStroke(canvas: Canvas, stroke: RenderedStroke) {
-        paint.xfermode = if (stroke.isEraser) clearMode else null
-        paint.color = stroke.color
-        paint.strokeWidth = stroke.width
-        val dot = stroke.dot
-        if (dot != null) {
-            paint.style = Paint.Style.FILL
-            canvas.drawCircle(dot.x, dot.y, stroke.width / 2f, paint)
-            paint.style = Paint.Style.STROKE
-        } else {
-            canvas.drawPath(stroke.path, paint)
-        }
-        paint.xfermode = null
-    }
-
-    private class RenderedStroke(stroke: CanvasStroke) {
-        val id = stroke.id
-        val color = stroke.color
-        val isEraser = color ushr 24 == 0
-        val width = stroke.width
-        val path = Path()
-        var dot: CanvasCommand.Move? = null
-            private set
-
-        private var firstPoint: CanvasCommand.Move? = null
-        private var commandCount = 0
-
-        fun append(stroke: CanvasStroke) {
-            for (index in commandCount until stroke.commands.size) {
-                when (val command = stroke.commands[index]) {
-                    is CanvasCommand.Move -> {
-                        firstPoint = command
-                        dot = command
-                        path.moveTo(command.x, command.y)
-                    }
-                    is CanvasCommand.Quad -> {
-                        dot = null
-                        path.quadTo(command.controlX, command.controlY, command.x, command.y)
-                    }
-                    is CanvasCommand.Line -> {
-                        val start = firstPoint
-                        dot = start?.takeIf { index == 1 && it.x == command.x && it.y == command.y }
-                        path.lineTo(command.x, command.y)
-                    }
-                }
-            }
-            commandCount = stroke.commands.size
-        }
+    override fun onDetachedFromWindow() {
+        cancelTouch()
+        fillAnimator?.cancel()
+        fillAnimator = null
+        previousFill = null
+        fillProgress = 1f
+        super.onDetachedFromWindow()
     }
 }

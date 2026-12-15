@@ -1,38 +1,28 @@
 package com.example.drawingapp.presentation
 
-import android.graphics.Bitmap
-
 /**
- * The editor state rendered by the Android canvas and controls.
+ * The single feature state rendered by Compose controls and the native canvas. Output phases and
+ * acknowledged notices replace independent busy flags and lossy result channels.
  *
  * @author Stefan Bayne
  * @since 2026-12-05
  */
 internal data class DrawingUiState(
-    val strokes: List<CanvasStroke> = emptyList(),
-    val activeStroke: CanvasStroke? = null,
+    val canvas: DrawingCanvasUiState = DrawingCanvasUiState(),
+    val document: DrawingDocumentGeometry? = null,
     val brushColor: Int = 0xFF111827.toInt(),
     val savedColors: List<Int> = emptyList(),
     val blendColors: Boolean = false,
     val brushSizeIndex: Int = 4,
     val tool: DrawingTool = DrawingTool.BRUSH,
     val eraserSizeIndex: Int = 2,
-    val background: Bitmap? = null,
-    val backgroundColor: Int = PAPER_COLOR,
-    val fillRevision: Long = 0,
-    val fillX: Float = 0f,
-    val fillY: Float = 0f,
     val pendingBackgroundFill: BackgroundFillRequest? = null,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
     val isLoadingPhoto: Boolean = false,
-    val isPreparingShare: Boolean = false,
-    val isExporting: Boolean = false,
-    val isWritingPng: Boolean = false
+    val output: DrawingOutputState = DrawingOutputState.Idle,
+    val dialog: EditorDialog? = null,
+    val notice: EditorNotice? = null,
 ) {
-    val hasDrawing: Boolean get() = strokes.isNotEmpty() || activeStroke != null
-
-    companion object {
-        val PAPER_COLOR: Int = 0xFFFFFEF7.toInt()
-    }
+    val canOutput: Boolean get() = document != null && output == DrawingOutputState.Idle
 }

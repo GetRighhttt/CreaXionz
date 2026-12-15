@@ -1,0 +1,7 @@
+Device: iPhone
+OS: 27.3
+P3 green as extended sRGB:
+R -0.5116420984268188, G 1.0182716846466064, B -0.31062406301498413, A 1.0
+automatic: kCGColorSpaceDisplayP3, 16-bit, max error 0.4270082116127014
+extended: kCGColorSpaceDisplayP3, 16-bit, max error 0.4270082116127014
+Explicit P3: PASS, profile and 16-bit pixel checks

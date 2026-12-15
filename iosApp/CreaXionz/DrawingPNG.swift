@@ -1,3 +1,10 @@
+//
+//  DrawingPNG.swift
+//  CreaXionz
+//
+//  Created by Stefan Bayne on 12/5/26.
+//
+
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -9,10 +16,7 @@ struct DrawingShare: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .png) { drawing in
-            guard let data = await CanvasRenderer.png(drawing.canvas, size: drawing.size, scale: drawing.scale) else {
-                throw CocoaError(.fileWriteUnknown)
-            }
-            return data
+            try await AppleDrawingExportService.png(drawing.canvas, size: drawing.size, scale: drawing.scale)
         }
         .suggestedFileName("CreaXionz.png")
     }

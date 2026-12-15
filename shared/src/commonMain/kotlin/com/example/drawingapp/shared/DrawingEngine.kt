@@ -4,7 +4,9 @@ import kotlin.math.abs
 
 /**
  * Owns the current stroke and the undo and redo history for one canvas.
- * Call its methods on the UI thread with coordinates and widths in canvas dp or points.
+ * Call its methods on the UI thread with coordinates and widths in unscaled document dp or points.
+ * Platform viewports resolve zoom and pan before calling this engine. Navigation must not create
+ * strokes or mutate history; cancel an active stroke when its pointer sequence becomes navigation.
  *
  * @author Stefan Bayne
  * @since 2026-12-05
@@ -24,9 +26,14 @@ class DrawingEngine {
     val canRedo: Boolean get() = undoneStrokes.isNotEmpty()
 
     fun beginStroke(x: Float, y: Float, colorArgb: Int, width: Float) {
+        beginStroke(x, y, DrawingColor.fromArgb(colorArgb), width, colorArgb ushr 24 == 0)
+    }
+
+    /** Captures the full color and eraser intent at pointer-down, retaining both through undo/redo. */
+    fun beginStroke(x: Float, y: Float, color: DrawingColor, width: Float, isEraser: Boolean) {
         lastX = x
         lastY = y
-        activeStroke = DrawingStroke(colorArgb, width, x, y)
+        activeStroke = DrawingStroke(color, isEraser, width, x, y)
     }
 
     fun moveStroke(x: Float, y: Float) {

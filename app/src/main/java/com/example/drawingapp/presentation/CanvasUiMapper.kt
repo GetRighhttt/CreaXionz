@@ -45,7 +45,8 @@ internal class CanvasUiMapper {
             strokeIds.getOrPut(stroke) { nextStrokeId++ },
             stroke.colorArgb,
             stroke.width,
-            commands
+            commands,
+            stroke.isEraser,
         )
     }
 }

@@ -42,11 +42,11 @@ struct EditorGuide: View {
                             .accessibilityLabel(Text(page.accessibleTitle))
                             .accessibilityFocused($titleFocused)
                         if page == .canvas {
-                            Text("Tap for a dot or drag to draw. Pinch to zoom in or out. Try different colors and brush sizes as you go.")
+                            Text("Tap for a dot or drag to draw. Pinch to magnify, then use two fingers to move around the canvas. On Mac, use Hand and drag, or hold Space while dragging. Fit shows the whole drawing again.")
                         } else {
                             guideSection(
                                 "Top row",
-                                "Share opens the share sheet. Download saves a PNG. Photos puts a picture behind your drawing."
+                                "Share opens the share sheet. Save exports the whole drawing as a PNG, even while zoomed. Photos fits a whole picture behind your drawing."
                             )
                             guideSection(
                                 "Drawing tools",

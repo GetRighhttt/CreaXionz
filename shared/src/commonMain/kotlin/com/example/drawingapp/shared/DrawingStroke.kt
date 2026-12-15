@@ -8,11 +8,15 @@ package com.example.drawingapp.shared
  * @since 2026-12-05
  */
 class DrawingStroke internal constructor(
-    val colorArgb: Int,
+    val color: DrawingColor,
+    val isEraser: Boolean,
     val width: Float,
     startX: Float,
     startY: Float,
 ) {
+    /** Legacy renderer adapter. Eraser intent remains explicit in the shared model. */
+    val colorArgb: Int get() = if (isEraser) color.toArgb() and 0xFFFFFF else color.toArgb()
+
     private val pathCommands = mutableListOf(
         DrawingPathCommand(DrawingPathCommandKind.MOVE, startX, startY)
     )

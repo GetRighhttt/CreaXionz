@@ -1,0 +1,13 @@
+Device: iPhone, OS: 27.3
+PASS: fixed document geometry and export resolution across viewport changes
+PASS: legacy migration, wide swatch reload, invalid-save recovery
+PASS: picker → fill/brush → shared history → PNG; undo/redo
+PASS: P3 blending, explicit eraser, undo eraser
+PASS: top-left coordinates and 8-bit P3 preview match
+PASS: P3 photo background and orientation
+PASS: whole landscape and portrait photos fit with paper margins
+PASS: export success/failure states and worker cancellation
+PASS: native viewport Fit, bounded zoom, all-corner reach, inverse coordinate conversion
+PASS: Hand/two-finger configuration and navigation without history mutations
+PASS: resize center/magnification preservation and fixed document/export dimensions
+PASS: viewport-sized P3 render and zoomed-drawing/full-document export

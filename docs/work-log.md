@@ -1,5 +1,55 @@
 # Work log
 
+## December 14, 2026 — source checkpoint and iOS release handoff
+
+- Stefan requested all current branch changes committed and pushed to `master`, including the shared color model, Apple renderer/export and microscope viewport, Android Compose/MVI migration, regression tools and verification evidence.
+- Prepared [the next iOS release handoff](ios-release.md), recording stale source version/build settings, prior 1.0.2 release-branch history, verification scope, known Mac QA suspension limitation, and the required live App Store Connect/candidate checks. No release numbers were guessed or reused.
+- Fresh production iOS Release compilation, viewport geometry/sequence checks, plist/privacy validation and whitespace checks passed. Android migration build/test results are recorded separately. No signed archive, upload or submission was performed.
+
+## December 14, 2026 — Android Compose and editor state migration
+
+- Resumed the paused migration after the Mac QA investigation. Replaced ViewBinding controls/dialogs with Compose, retaining the custom native drawing view through `AndroidView` and the shared engine.
+- Added typed editor actions, explicit output phases and acknowledged notices, injected photo/output/palette services, and kept native pointer input synchronous. Documented coordinate ownership, cancellation and export boundaries in code.
+- Added independent full-document rendering/export, whole-photo fitting, explicit eraser mapping, delayed Fill commit, and a small saved-state record for a pending PNG destination picker. Kept Android centered zoom and sRGB output; microscope panning and wide-color support remain later work.
+- Debug and unsigned Release builds passed, along with 15 editor and 9 shared host tests. Android lint passed with zero errors and 51 warnings; the two device checks compile but were not run.
+- See [the migration review and verification](android-compose-migration.md). Android physical verification is blocked by the unavailable phone; no emulator or mirroring app was launched. Existing Apple/shared changes and personal IDE files were preserved. Nothing was committed or uploaded.
+
+## December 14, 2026 — Mac QA background termination
+
+- Investigated Stefan's repeated QA crashes during the Android architecture work. Both newest QA reports are RunningBoard `0xdead10cc` suspension terminations, separate from the App Store color-conversion trap.
+- System logs identify Apple's Metal `archiveUsage.db/lock.mdb` cache outside the permitted lock directories in the manually wrapped iOS-on-Mac QA installation. Relocated only that generated QA cache intact into an allowed temporary directory and linked its old location; production app and source unchanged.
+- See [evidence, local workaround, rollback, and lifecycle verification](microscope-verification/2026-12-14/mac-qa-suspension.md). Mac release verification must include supported installation plus background/suspend/resume, beyond the earlier drawing and export checks.
+
+## December 14, 2026 — Apple microscope viewport
+
+- Implemented the microscope plan using a native scroll viewport over fixed document geometry. Added Hand, temporary Space navigation, Fit, magnification controls, accessible pan actions, and sharp viewport-sized P3 redraws.
+- Switched Apple photo placement to aspect fit, kept full-document Save/Share dimensions stable, and guarded navigation against transient marks/fills and uneven finger lifts. Documented those contracts in source, including the shared engine's unscaled-coordinate contract.
+- Passed final iPhone/Mac QA builds, the production Release build, pure geometry/sequence checks, and physical iPhone integration checks. Stefan confirmed actual iPhone multi-touch and Mac trackpad/Space behavior. Mac mouse walkthrough passed; before/after navigation Save outputs were byte-identical.
+- See [verification evidence and remaining coverage](microscope-verification/2026-12-14/README.md). Android code documentation and implementation will follow in the Android phase; native Mac release integration is still separate.
+
+## December 14, 2026 — shared color model and Apple integration
+
+- Implemented immutable extended sRGB colors in the shared engine, with explicit eraser intent and an integer compatibility adapter for existing Android callers.
+- Added Apple color conversion, stroke mapping, P3 rendering, PNG export, and versioned saved-swatch storage. The initial clamping workaround was replaced with preservation of valid extended values.
+- Passed 9 current shared tests, the production iOS Release build, and final production-code integration checks on the physical iPhone 17 Pro. Tested the editor interactively on macOS in the iPad-compatible runtime, including mouse drawing, fill changes, Blend, undo/redo, Save, and Share entry. Stefan confirmed custom-color fill/drawing without a crash.
+- Fixed the Mac Blend label width. Registered the Mac for development testing after Stefan explicitly approved the account/provisioning change.
+- Saved the [verification evidence and remaining release scope](color-verification/2026-12-14/README.md). Android wide-color rendering and native Mac build integration remain pending.
+
+## December 14, 2026 — Mac color crash investigation
+
+- Stefan reported crashes while switching fill colors and drawing on the Mac. The installed app was the iPhone and iPad version running on Apple silicon, not a dedicated Mac build.
+- The local crash report for App Store version 1.0.2 (5) identifies a trap in the custom color change handler. The installed binary's instructions show that converting a negative red component to `UInt32` caused the trap. Color pickers can provide extended-range values.
+- The source fix rejects non-finite RGB components and clamps finite values to 0...1 before conversion. Focused checks passed for negative, over-range, normal, NaN, and infinite components, and an unsigned iOS build succeeded. A Mac regression walkthrough and a released fix are still required. The local Mac development profile did not include the Mac, preventing a signed run of the candidate.
+- An isolated universal Catalyst build probe failed because the requested Intel architecture is not configured. An Apple silicon-only probe compiled the Swift UI but failed to link: Gradle supplied an iOS simulator framework to the Mac Catalyst linker. The installed Kotlin/Native distribution has iOS and macOS targets but no Mac Catalyst target; a dedicated Mac release needs a compatible shared-engine integration, followed by full Mac QA.
+- Regression sequence: select custom colors, switch to Fill, fill the canvas, switch colors and fill again, draw strokes, and check undo, redo, and export. Also check window resizing and mouse input in the intended Mac build.
+
+## December 14, 2026 — wide-color prototype
+
+- Added a reproducible Mac Core Graphics prototype and a separate UIKit probe app; the installed CreaXionz app was not replaced.
+- Verified explicit 16-bit P3 PNG round trips on Mac and the physical iPhone 17 Pro, iOS 27.3. Mac checks also exercised translucent strokes and an erased region.
+- Found that compositing space affects blend appearance and that UIKit renderer range/profile settings alone did not preserve the saturated test color in the first phone report. The explicit P3 export passed. The phone connection failed before the expanded diagnostic report could be retrieved.
+- Recorded the existing shared-core/platform split and the proposed shared color model with platform-specific rendering/export services in the [prototype results](color-prototype/2026-12-14/README.md). Production integration, migration, full flow QA, Android adaptation, and the dedicated Mac build remain pending.
+
 ## December 13, 2026 — canvas controls
 
 **Observed session window:** 12:58–15:15 Central, approximately **2 hours 17 minutes elapsed**. The start is the earliest timestamped build in this conversation; inspection and planning began earlier. This window includes conversation pauses and build waits, so it is **not a measured active or billable time total**.

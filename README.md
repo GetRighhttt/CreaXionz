@@ -19,25 +19,25 @@ I started this project in a Udemy course as an Android app built around a custom
 ## Features
 
 - Tap for a dot or drag to draw a stroke. Choose a color and brush size in the tool dock, or pick and save custom colors.
-- Pinch to zoom without changing the drawing or selected color. Erase with adjustable sizes, and toggle color blending.
+- Pinch to zoom without changing the drawing or selected color. On Apple, pan with two fingers, use Hand to drag with a mouse, or hold Space temporarily; Fit returns to the full canvas. Erase with adjustable sizes, and toggle color blending.
 - Fill the canvas background with an animated tap, remove the fill, or choose whether a fill stays behind or replaces a photo.
 - Hide the tool layout for more canvas space, then show it again when needed.
 - Undo or redo strokes, or clear the canvas after confirmation.
-- Choose a background through the system photo picker. Tap **Remove photo** to remove it while keeping the drawing.
+- Choose a background through the system photo picker. The complete photo fits within a fixed canvas on both platforms. Export renders the full document independently of viewport navigation. Tap **Remove photo** to remove it while keeping the drawing.
 - Use **Download** to choose where to save a PNG, or **Share** to send the same canvas through the system share sheet.
 - Tap **?** for a two-step drawing guide. It opens as a dialog on Android and a sheet on iOS.
 - Use light or dark appearance. The wordmark animates on a fresh launch and respects reduced-motion settings.
 
 ## Architecture and technology
 
-ViewModel-owned asynchronous actions use the GetRight `Task.scoped` pattern. A `ViewModelTaskScope` tracks tasks and cancels outstanding work during explicit cleanup or when released. Result callbacks run on the main actor, keep weak ViewModel captures visible, and skip cancellation. SwiftUI tasks continue to own work driven by the view lifecycle.
+On Apple, ViewModel-owned asynchronous actions use the GetRight `Task.scoped` pattern. A `ViewModelTaskScope` tracks tasks and cancels outstanding work during explicit cleanup or when released. Result callbacks run on the main actor, keep weak ViewModel captures visible, and skip cancellation. SwiftUI tasks continue to own work driven by the view lifecycle.
 
-The Kotlin Multiplatform `:shared` module owns stroke smoothing, the active stroke, and undo and redo history. Each platform's ViewModel maps shared drawing state to a native render model and handles background photos and PNG export. The views handle touch input, rendering, and launch motion. A drawing session stays in memory until the user saves or shares it.
+The Kotlin Multiplatform `:shared` module owns extended sRGB color values, stroke smoothing, the active stroke, and undo and redo history. Each platform's ViewModel maps shared drawing state to a native render model and handles background photos and PNG export. The views handle touch input, rendering, and launch motion. A drawing session stays in memory until the user saves or shares it. Apple rendering composes in Display P3 and exports a profiled 16-bit PNG; saved swatches migrate from the old sRGB integers. Android still uses the existing integer rendering adapter while its wide-color implementation is pending. See the [Apple color verification](docs/color-verification/2026-12-14/README.md) for the tested scope.
 
 | Area | Implementation |
 | --- | --- |
 | Shared drawing engine | Kotlin Multiplatform with platform-independent stroke and path models |
-| Android editor | Android Views and XML, a custom `Canvas`, Android ViewModel, and `StateFlow` |
+| Android editor | Jetpack Compose controls/dialogs, lightweight MVI actions and `StateFlow`, with a native custom `Canvas` hosted through `AndroidView` |
 | iOS editor | SwiftUI, a UIKit drawing surface backed by Core Graphics, and an observable Swift ViewModel |
 | Photo and PNG actions | Android Photo Picker, document picker, and Sharesheet. iOS `PhotosPicker`, `fileExporter`, and `ShareLink`. |
 
@@ -51,7 +51,7 @@ docs/                  Screenshots and launch demo
 
 ## Run locally
 
-Use the Gradle wrapper with JDK 21. Android builds with SDK 36 and supports API 23 and later. The iOS app requires macOS and Xcode and supports iOS 17 and later.
+Use the Gradle wrapper with JDK 21. Android builds with SDK 37 and supports API 23 and later. The iOS app requires macOS and Xcode and supports iOS 17 and later.
 
 ```sh
 git clone https://github.com/GetRighhttt/GRDrawingApp.git
@@ -67,6 +67,8 @@ cd GRDrawingApp
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :shared:testAndroidHostTest
 xcodebuild -project iosApp/CreaXionz.xcodeproj -scheme CreaXionz -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
+
+The Android Compose migration has separate [architecture notes and verification limits](docs/android-compose-migration.md). Its host tests cover editor input/output transitions, cancellation, and snapshot ownership. Physical Android verification of this migration is pending; the screenshots, launch demo and device checks below describe the earlier editor.
 
 The shared tests cover stroke smoothing, taps, stroke cancellation, undo and redo order, and clearing history. Device checks used a Galaxy S21 FE and an iPhone 17 Pro. On the Galaxy, I checked drawing, undo and redo, PNG export and sharing, photo removal, and the cold-launch animation. On the iPhone, I checked the editor layout and captured the wordmark during cold launch.
 
