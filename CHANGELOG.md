@@ -1,16 +1,14 @@
 # Changelog
 
-## Unreleased
-
-Android changes below remain unreleased on Android.
-
 ## iOS 1.0.3 (6) — candidate
 
-- Prepare one iOS/iPadOS app for iPhone, iPad and Apple silicon Macs; candidate verification and Mac availability remain pending.
+- Prepare one iOS/iPadOS app for iPhone, iPad and Apple silicon Macs; local candidate flow checks passed; Mac availability and store distribution remain pending.
 - Improve magnified drawing with panning, Hand, zoom controls and Fit, while keeping full-document PNG export independent of the viewport.
 - Preserve custom wide colors and fix the custom-color conversion crash. Migrate saved colors and export profiled 16-bit Display P3 PNGs.
 
-### Source changes included in this candidate
+## Unreleased source changes
+
+Android changes in this section remain unreleased on Android.
 
 - Migrate Android controls and dialogs to Jetpack Compose with typed editor actions, explicit output phases, and injected platform services.
 - Render Android PNGs from a fixed document snapshot instead of capturing and temporarily resetting the live view. Fit whole photos and preserve explicit eraser intent.

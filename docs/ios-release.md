@@ -3,10 +3,10 @@
 ## iOS 1.0.3 (6) — iPhone, iPad and Apple silicon Mac candidate
 
 - Active release path: one iOS/iPadOS app, offered on Apple silicon Macs after candidate verification. Stefan chose this path to keep one maintained Apple app. A dedicated macOS/Catalyst port is outside this release.
-- Source branch: `release/creaxionz-1.0.3`, based on remote-verified `master` at `8e94610`. Debug and Release now use 1.0.3 (6). Archive commit and results will be recorded after packaging.
+- Source branch: `release/creaxionz-1.0.3`, based on remote-verified `master` at `8e94610`. Debug and Release now use 1.0.3 (6). Archive source commit: `4d06f87`. The signed Release archive, App Store export and development export succeeded with Xcode 27.2 and JDK 21. See [candidate results and release copy](releases/1.0.3-6/README.md).
 - Live App Store Connect check on December 14, 2026: iOS 1.0.2 (5) Ready for Distribution; upload history contains builds 1–5, with no newer build. The separate macOS 1.0 draft has no build; it will remain unsubmitted.
 - Apple silicon Mac availability is currently off. Keep it off while the old 1.0.2 color-crash binary is the public version. Enable it only when the fixed release and supported Mac installation have been verified; account-wide availability changes may expose the currently live iOS binary.
-- Pending: signed archive/export validation, actual-candidate iPhone/iPad/Mac flow checks, supported Mac installation and suspension/resume, refreshed media/notes, and distribution-stage verification. Previous QA wrapper checks do not close these gates.
+- Actual-candidate iPhone drawing/history/guide/local PNG save, Share, navigation, photo Fill and background return passed. The same archive’s development export installed through macOS’s IPA installer as CreaXionz 2. Mac drawing/Fill/Undo, Save/Share, zoom/Hand/Fit passed; Stefan confirmed vivid custom-color Fill/Brush and hide/reopen with the drawing retained. See the candidate report for iPad checks, coverage limits and remaining store steps.
 
 
 ## December 14, 2026 — next iOS release handoff

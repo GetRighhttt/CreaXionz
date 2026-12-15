@@ -1,5 +1,14 @@
 # Work log
 
+## December 14, 2026 — unified Apple release candidate 1.0.3 (6)
+
+- Stefan chose one maintained iOS/iPadOS app offered on Apple silicon Macs. Prepared `release/creaxionz-1.0.3` and versioned both Xcode configurations; no native macOS/Catalyst target was added.
+- Signed archive at source commit `4d06f87`, App Store export and development export passed. Installed the archive export on the physical iPhone 17 Pro and through the normal macOS IPA installer on the physical Mac, where it appears as CreaXionz 2.
+- Actual candidate checks passed drawing/history/guide, local PNG save, navigation, photo Fill, Share and background return on iPhone. The initial Share query expected buttons; observed iOS 27 action cells required a harness-only correction, and the rerun passed.
+- Mac drawing/Fill/Undo, navigation, native Save and Share passed. Stefan confirmed custom-color Fill/Brush without a crash and hide/reopen retaining the drawing. The saved PNG is 2000 × 1524, 16-bit Display P3. The process remained alive with no new CreaXionz crash report during the observed session; confirmed OS suspension and long-idle coverage remain distinct limits.
+- iPad simulator navigation/Fill checks passed. Portrait/landscape layout checks and full-screen visual inspection passed. Corrected a landscape app-crop capture mismatch in the harness; production code was unchanged. Physical iPad/Pencil and accessibility coverage remain separate.
+- See [the candidate handoff](releases/1.0.3-6/README.md). Mac availability stays off while the older public 1.0.2 binary remains live. No binary upload, tester notification, review submission or availability change occurred in this preparation.
+
 ## December 14, 2026 — source checkpoint and iOS release handoff
 
 - Stefan requested all current branch changes committed and pushed to `master`, including the shared color model, Apple renderer/export and microscope viewport, Android Compose/MVI migration, regression tools and verification evidence.
