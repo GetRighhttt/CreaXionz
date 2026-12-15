@@ -1,5 +1,7 @@
 # iOS release
 
+> December 14, 2026: Stefan clarified that the active release request is for Mac. The Mac release is now deferred at his request; findings are in [the Mac release handoff](mac-release.md). The iOS plan below records the earlier source checkpoint; no iOS release action was performed in the Mac handoff.
+
 ## December 14, 2026 — next iOS release handoff
 
 - App: CreaXionz, bundle ID `com.stefan.creaxionz`, App Store Connect app `6843555700`, Apple team `5P5T7XT5P2`.

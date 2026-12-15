@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Record the deferred [Mac release handoff](docs/mac-release.md), live macOS draft gaps, the platform integration blocker, and candidate verification requirements.
+
 - Migrate Android controls and dialogs to Jetpack Compose with typed editor actions, explicit output phases, and injected platform services.
 - Render Android PNGs from a fixed document snapshot instead of capturing and temporarily resetting the live view. Fit whole photos and preserve explicit eraser intent.
 - Defer Android Fill until a validated single-pointer tap ends, preventing pinch from committing a fill. Add editor state tests and compiled device checks. [Migration scope and pending device verification](docs/android-compose-migration.md).

@@ -1,5 +1,12 @@
 # Work log
 
+## December 14, 2026 — Mac release handoff deferred
+
+- Stefan clarified that the active release target is Mac. Prepared [the Mac handoff](mac-release.md) on `release/creaxionz-mac-1.0` from remote-verified `master` at `8e94610`.
+- Inspected live App Store Connect: macOS 1.0 is Prepare for Submission with no build, description, screenshots or attachment; its notes copy an iPhone walkthrough claim. Automatic release is selected. iOS 1.0.2 (5) is Ready for Distribution and iOS-on-Mac availability is off.
+- Fresh Xcode destination inspection and current Gradle/UI source inspection confirm the dedicated Mac integration is absent. Recorded the earlier Catalyst platform-linker failure, supported-integration continuation, signing/QA/media requirements and unresolved suspension/resume gate.
+- Stefan deferred Mac release work after the upload blocker was identified. Saved this documentation as a local branch checkpoint without pushing it. No release numbers, app/platform settings, installed apps or store drafts changed; no archive, upload, tester assignment or review submission performed.
+
 ## December 14, 2026 — source checkpoint and iOS release handoff
 
 - Stefan requested all current branch changes committed and pushed to `master`, including the shared color model, Apple renderer/export and microscope viewport, Android Compose/MVI migration, regression tools and verification evidence.
