@@ -1,5 +1,14 @@
 # iOS release
 
+## iOS 1.0.3 (6) — iPhone, iPad and Apple silicon Mac candidate
+
+- Active release path: one iOS/iPadOS app, offered on Apple silicon Macs after candidate verification. Stefan chose this path to keep one maintained Apple app. A dedicated macOS/Catalyst port is outside this release.
+- Source branch: `release/creaxionz-1.0.3`, based on remote-verified `master` at `8e94610`. Debug and Release now use 1.0.3 (6). Archive commit and results will be recorded after packaging.
+- Live App Store Connect check on December 14, 2026: iOS 1.0.2 (5) Ready for Distribution; upload history contains builds 1–5, with no newer build. The separate macOS 1.0 draft has no build; it will remain unsubmitted.
+- Apple silicon Mac availability is currently off. Keep it off while the old 1.0.2 color-crash binary is the public version. Enable it only when the fixed release and supported Mac installation have been verified; account-wide availability changes may expose the currently live iOS binary.
+- Pending: signed archive/export validation, actual-candidate iPhone/iPad/Mac flow checks, supported Mac installation and suspension/resume, refreshed media/notes, and distribution-stage verification. Previous QA wrapper checks do not close these gates.
+
+
 ## December 14, 2026 — next iOS release handoff
 
 - App: CreaXionz, bundle ID `com.stefan.creaxionz`, App Store Connect app `6843555700`, Apple team `5P5T7XT5P2`.
