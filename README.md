@@ -1,6 +1,6 @@
 # CreaXionz
 
-![CreaXionz artwork with a rainbow brushstroke on charcoal](docs/readme-header.jpg)
+![CreaXionz artwork with a colorful painted brushstroke](docs/readme-header.jpg)
 
 An offline drawing app for Android and iOS. Sketch on a blank canvas or draw over a photo, then save or share the result as a PNG.
 
