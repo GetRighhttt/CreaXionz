@@ -1,8 +1,8 @@
 # Changelog
 
-## iOS 1.0.3 (6) — candidate
+## iOS 1.0.3 (6) — Waiting for Review
 
-- Prepare one iOS/iPadOS app for iPhone, iPad and Apple silicon Macs; local candidate flow checks passed; Mac availability and store distribution remain pending.
+- Upload one iOS/iPadOS build for iPhone, iPad and Apple silicon Macs. Candidate checks passed, review metadata/media are saved, and App Store Connect shows Waiting for Review.
 - Improve magnified drawing with panning, Hand, zoom controls and Fit, while keeping full-document PNG export independent of the viewport.
 - Preserve custom wide colors and fix the custom-color conversion crash. Migrate saved colors and export profiled 16-bit Display P3 PNGs.
 

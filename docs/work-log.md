@@ -1,5 +1,13 @@
 # Work log
 
+## December 14, 2026 — 1.0.3 (6) uploaded and review prepared
+
+- Stefan authorized upload and review preparation. Uploaded the verified archive without rebuilding or changing its version/build. Apple processed build 6; selected it in the 1.0.3 iOS version.
+- Saved updated listing copy and reviewer notes, retained the explicitly labeled build-5 core-flow movie, and refreshed editor screenshots. Confirmed two iPhone and three iPad screenshots in the saved version; superseded screenshot assets remain in the library.
+- Used Add for Review to validate and prepare the single 1.0.3 (6) review item, stopping at Ready for Review. After Stefan reported submission, checked the live record and confirmed Waiting for Review. Automation did not click final Submit for Review.
+- Verified automatic release after approval, immediate rollout, existing privacy/age-rating/identity settings and unchanged storefront choices. Corrected an earlier loading-placeholder read: Apple silicon Mac availability was already enabled, and 1.0.3 is compatible. No availability settings were changed.
+- Saved [the release record](releases/1.0.3-6/README.md), including the exact build ID, media, QA scope and current review state. No tester invitations or notifications were sent.
+
 ## December 14, 2026 — unified Apple release candidate 1.0.3 (6)
 
 - Stefan chose one maintained iOS/iPadOS app offered on Apple silicon Macs. Prepared `release/creaxionz-1.0.3` and versioned both Xcode configurations; no native macOS/Catalyst target was added.
@@ -7,7 +15,7 @@
 - Actual candidate checks passed drawing/history/guide, local PNG save, navigation, photo Fill, Share and background return on iPhone. The initial Share query expected buttons; observed iOS 27 action cells required a harness-only correction, and the rerun passed.
 - Mac drawing/Fill/Undo, navigation, native Save and Share passed. Stefan confirmed custom-color Fill/Brush without a crash and hide/reopen retaining the drawing. The saved PNG is 2000 × 1524, 16-bit Display P3. The process remained alive with no new CreaXionz crash report during the observed session; confirmed OS suspension and long-idle coverage remain distinct limits.
 - iPad simulator navigation/Fill checks passed. Portrait/landscape layout checks and full-screen visual inspection passed. Corrected a landscape app-crop capture mismatch in the harness; production code was unchanged. Physical iPad/Pencil and accessibility coverage remain separate.
-- See [the candidate handoff](releases/1.0.3-6/README.md). Mac availability stays off while the older public 1.0.2 binary remains live. No binary upload, tester notification, review submission or availability change occurred in this preparation.
+- See [the candidate handoff](releases/1.0.3-6/README.md). This source-preparation stage did not upload or change availability. Its initial “Mac availability off” reading was corrected during the later live review preparation: the fully loaded setting was already enabled.
 
 ## December 14, 2026 — source checkpoint and iOS release handoff
 

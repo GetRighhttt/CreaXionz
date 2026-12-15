@@ -1,6 +1,6 @@
-# CreaXionz 1.0.3 (6) candidate handoff
+# CreaXionz 1.0.3 (6) release record
 
-Prepared December 14, 2026. One iOS/iPadOS app serves iPhone, iPad and Apple silicon Macs. Stefan selected this supported compatibility path to keep one maintained Apple implementation. A dedicated macOS target is not needed for this release; its existing unsubmitted App Store draft is left alone.
+Prepared December 14, 2026. One iOS/iPadOS app serves iPhone, iPad and Apple silicon Macs. Stefan selected this supported compatibility path to keep one maintained Apple implementation. A dedicated macOS target is not part of this release; the review item is the single iOS version 1.0.3 (6).
 
 ## Source and artifacts
 
@@ -12,7 +12,27 @@ Prepared December 14, 2026. One iOS/iPadOS app serves iPhone, iPad and Apple sil
 - App Store IPA SHA-256: `e46b668b8779e3eb3d47b3e22dc2732d5ff09882e4a1f811d41582b30c36c394`.
 - Development IPA SHA-256: `222dd9dacf9da2d13b4bb185ec6dc4ddcbb8013c48fb4a513b733daa7c9a670a`.
 
-Exporting is distinct from server-side validation, upload, processing, TestFlight access and App Review. Those distribution stages were not performed in this handoff.
+## Upload and App Store Connect result
+
+- December 14, 2026, 9:31 PM Central: Xcode upload succeeded from the existing signed archive with automatic version/build management disabled. The source was not rebuilt. Upload log: `build/apple-release/1.0.3-6/upload.log`.
+- Apple processed **1.0.3 (6)** successfully. Build ID: `ece8bb96-ea9a-4d2f-a043-d8fd729323c6`. The saved iOS version selects this build.
+- Prepared and saved the description, What's New, reviewer notes and media, then used **Add for Review**. Apple validated the draft and showed **Ready for Review**, with a draft submission containing only **iOS App 1.0.3 (6)**.
+- A later live check after Stefan reported submission showed **Waiting for Review**. Automation did not click the final **Submit for Review** button. The selected build, notes, attachment and phone/tablet screenshot sets were rechecked in the submitted record.
+- Release mode: **Automatically release this version** after approval, with the update available to all users immediately. Existing ratings retained. No tester group assignment or tester notification was performed.
+- [App Store Connect version](https://appstoreconnect.apple.com/apps/6843555700/distribution/ios/version/inflight).
+
+### Saved store media
+
+- iPhone medium/Dynamic Island slot: retained `CreaXionz-1.0.2-5-iPhone-Welcome.png` (unchanged welcome) and added [CreaXionz-1.0.3-6-iPhone-Editor.png](store-media/CreaXionz-1.0.3-6-iPhone-Editor.png), 1206 × 2622.
+- iPad 13-inch slot: retained `CreaXionz-1.0.2-5-iPad-Welcome.png`; added the current [portrait editor](qa/ipad-portrait.png), 2064 × 2752, and [landscape editor](qa/ipad-landscape.png), 2752 × 2064. Uploaded names identify 1.0.3-6.
+- Removed only the obsolete build-5 editor screenshot associations from this version. The old assets remain in the Asset Library. Existing header and search artwork were retained.
+- New phone media used the same source/version Release build on an iPhone 17 Pro simulator running iOS 26.5, with bundled sample data. The physical phone was in a call and its personal system UI was excluded from store media. This is separate from the physical iPhone candidate QA.
+- Review attachment: retained `CreaXionz-1.0.2-5-Review-Clean.mov`. Saved reviewer notes explicitly identify its version/build and historical core-flow scope. It is not represented as build-6 footage.
+- Current screenshot dimensions were checked against Apple's specifications and the images were inspected for clipping, accurate app content and personal data. Saved screenshot sets and attachment were confirmed again after submission.
+
+### Listing checks
+
+App identity and bundle ID match. Graphics & Design category, 4+ global age rating with regional exceptions, existing content-rights declaration, Data Not Collected privacy answers, and reviewer contact/sign-in settings were inspected. Public support/privacy links resolve to the renamed CreaXionz repository. Existing pricing/storefront choices and availability settings were retained.
 
 ## Candidate verification
 
@@ -41,15 +61,13 @@ The settled full-screen portrait (2064 × 2752) and landscape (2752 × 2064) cap
 - No physical iPad/Pencil check; no fresh narrow-window or large-accessibility-text walkthrough in this stage.
 - No fresh actual-candidate saved-swatch migration/invalid-input integration run; production-code migration, color and export checks from the earlier QA app remain [separate evidence](../../color-verification/2026-12-14/README.md).
 - Mac custom colors and hide/reopen were verified by Stefan. Full OS suspension, long idle and memory pressure were not established by the collected logs.
-- App Store export passed locally. Apple server validation, upload/processing, Apple-distributed install checks and final selected-build verification remain open.
+- Upload/server acceptance, processing and selected-build verification passed. An Apple-distributed install check through TestFlight or the eventual App Store release was not performed; current device evidence uses the development export of the actual archive.
 
 ## App Store state and availability sequence
 
-The live record checked December 14 showed iOS **1.0.2 (5) Ready for Distribution**, with no build newer than 5 in upload history. The macOS **1.0 Prepare for Submission** draft has no selected binary. Apple silicon Mac availability for the iOS app was unchecked.
+The fully loaded December 14 App Store Connect settings show **Apple silicon Mac availability already enabled**, using Automatic minimum macOS 14.0. Apple marks version 1.0.3 compatible. The initial unchecked checkbox read was a loading placeholder and the earlier “Mac availability off” statements were incorrect. No availability toggle was changed in this work.
 
-Keep the Mac toggle off while the older color-crash binary is public. Prepare and verify the fixed iOS update, then enable the iOS app on Apple silicon Macs when the fixed version is available. Do not submit the separate macOS draft or mark it released. Apple documents [this compatibility distribution path](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon/) and [TestFlight testing on Mac](https://developer.apple.com/help/app-store-connect/test-a-beta-version/test-iphone-and-ipad-apps-on-macs-with-apple-silicon/).
-
-If a fresh App Store Connect check reveals another upload using build 6, assign an unused build and regenerate the archive. Never rewrite only its metadata.
+The iOS version supplies the Mac-compatible app. The dedicated macOS draft is not included in this submission. Apple documents [this compatibility distribution path](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon/) and [TestFlight testing on Mac](https://developer.apple.com/help/app-store-connect/test-a-beta-version/test-iphone-and-ipad-apps-on-macs-with-apple-silicon/).
 
 ## Prepared release copy
 
@@ -57,17 +75,17 @@ If a fresh App Store Connect check reveals another upload using build 6, assign 
 
 Move around your drawing while zoomed in and fit the whole canvas with one tap. Custom colors stay accurate when drawing and exporting, and PNG exports include the complete drawing regardless of zoom or pan. This update also fixes a custom-color selection crash.
 
-### Reviewer notes draft
+### Reviewer notes saved in App Store Connect
 
-CreaXionz is a free offline drawing app for sketches and drawing over photos. There is no sign-in, public feed, purchase, subscription or external service. The sample photo is bundled and works offline. Photo selection, saving and sharing use Apple system services.
+CreaXionz is a free offline drawing app for sketches and drawing over photos. There is no sign-in, public feed, purchase, subscription, or external service. The sample photo is bundled and works offline. Photo selection, saving, and sharing use Apple system services. All features work the same in each available region.
 
-On first launch choose Start Drawing for a blank canvas or Try a Sample Photo. Choose a color and brush size, then draw. Use Undo/Redo, Eraser and Blend. The color wheel creates custom colors that can be saved. Select Fill and tap the canvas; with a photo, choose Keep photo or Replace photo. Remove fill restores the paper color.
+On first launch choose Start Drawing for a blank canvas or Try a Sample Photo. Choose a color and brush size, then draw. Use Undo/Redo, Eraser, and Blend. The color wheel creates custom colors that can be saved. Select Fill and tap the canvas; with a photo, choose Keep photo or Replace photo. Remove fill restores the paper color without clearing the strokes.
 
-Pinch/two-finger pan navigates on iPhone/iPad. Hand and the zoom controls also navigate, and Fit shows the complete drawing. On Apple silicon Mac, mouse Hand navigation and the same tools are available. Save PNG exports the full document independently of navigation; Share prepares the same composition for the system share sheet.
+Pinch and two-finger pan navigate on iPhone/iPad. Hand and the zoom controls also navigate; Fit shows the complete drawing. Save PNG exports the full document independently of zoom/pan; Share prepares the same composition for the system share sheet. No network, credentials, or special setup is required.
 
-The actual 1.0.3 (6) archive export was checked on an iPhone 17 Pro running iOS 27.3 (24C65) and an Apple silicon Mac running macOS 27.2.1 (26B131). iPad portrait/landscape checks use an iPad Pro 13-inch simulator running iPadOS 27.0; see the QA scope above before saving these notes.
+Version 1.0.3 (6) fixes a custom-color conversion crash and adds the fixed-document navigation/export improvements. The actual archive export was checked on iPhone 17 Pro, iOS 27.3 (24C65), and Apple silicon Mac, macOS 27.2.1 (26B131). iPad Pro 13-inch portrait/landscape and navigation checks used iPadOS 27.0 in Simulator. Mac custom-color Fill/Brush and hide/reopen retaining the drawing passed.
 
-The retained reviewer movie, if reused, is **CreaXionz-1.0.2-5-Review-Clean.mov** from the previous iPhone build. Identify it as historical coverage, not a recording of build 6. Refresh store screenshots for the changed navigation controls before submission. No fresh reviewer movie was attached in this handoff.
+The retained walkthrough from version 1.0.2 (build 5) demonstrates the bundled sample photo, drawing, Undo, Redo, and Save PNG. It is historical coverage of the core flow, not a recording of build 6.
 
 ### What to Test
 

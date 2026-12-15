@@ -1,15 +1,15 @@
 # iOS release
 
-## iOS 1.0.3 (6) — iPhone, iPad and Apple silicon Mac candidate
+## iOS 1.0.3 (6) — Waiting for Review
 
 - Active release path: one iOS/iPadOS app, offered on Apple silicon Macs after candidate verification. Stefan chose this path to keep one maintained Apple app. A dedicated macOS/Catalyst port is outside this release.
 - Source branch: `release/creaxionz-1.0.3`, based on remote-verified `master` at `8e94610`. Debug and Release now use 1.0.3 (6). Archive source commit: `4d06f87`. The signed Release archive, App Store export and development export succeeded with Xcode 27.2 and JDK 21. See [candidate results and release copy](releases/1.0.3-6/README.md).
-- Live App Store Connect check on December 14, 2026: iOS 1.0.2 (5) Ready for Distribution; upload history contains builds 1–5, with no newer build. The separate macOS 1.0 draft has no build; it will remain unsubmitted.
-- Apple silicon Mac availability is currently off. Keep it off while the old 1.0.2 color-crash binary is the public version. Enable it only when the fixed release and supported Mac installation have been verified; account-wide availability changes may expose the currently live iOS binary.
+- December 14, 2026: archive uploaded successfully and build 1.0.3 (6) processed. Prepared the iOS review item with build 6, updated listing/reviewer notes, refreshed phone/tablet editor screenshots and the explicitly labeled prior walkthrough. After Stefan reported submission, the live record showed **Waiting for Review**. The final Submit for Review button was not clicked by automation.
+- Corrected availability check: after account settings finished loading, Apple silicon Mac availability was already enabled (Automatic macOS 14.0), and 1.0.3 is marked compatible. The earlier unchecked reading was a loading placeholder. No availability changes were made. Automatic release after approval and immediate rollout are selected.
 - Actual-candidate iPhone drawing/history/guide/local PNG save, Share, navigation, photo Fill and background return passed. The same archive’s development export installed through macOS’s IPA installer as CreaXionz 2. Mac drawing/Fill/Undo, Save/Share, zoom/Hand/Fit passed; Stefan confirmed vivid custom-color Fill/Brush and hide/reopen with the drawing retained. See the candidate report for iPad checks, coverage limits and remaining store steps.
 
 
-## December 14, 2026 — next iOS release handoff
+## December 14, 2026 — earlier source-only handoff
 
 - App: CreaXionz, bundle ID `com.stefan.creaxionz`, App Store Connect app `6843555700`, Apple team `5P5T7XT5P2`.
 - Source branch: `master`. Source commit: [`dba5404`](https://github.com/GetRighhttt/GRDrawingApp/commit/dba540489bd2d3fe25ed6179334b18800200c219). Android and Apple changes are committed together; use this source for the next candidate.
